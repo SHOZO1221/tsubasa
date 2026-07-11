@@ -1,0 +1,3022 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>訪問看護記録 — 翼</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;background:#F7F6F2;color:#1a1a18;min-height:100vh;}
+.header{background:#E8873A;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;}
+.header-title{color:#fff;font-size:15px;font-weight:700;}
+.header-sub{color:rgba(255,255,255,0.85);font-size:11px;}
+.header-nav{display:flex;gap:6px;}
+.hnav-btn{background:rgba(255,255,255,0.2);border:none;color:#fff;font-size:11px;padding:5px 9px;border-radius:7px;cursor:pointer;font-family:inherit;}
+.hnav-btn:active{background:rgba(255,255,255,0.35);}
+.app{max-width:560px;margin:0 auto;padding:1rem 0.9rem 3rem;}
+.screen{display:none;}.screen.active{display:block;}
+
+/* TOP */
+.top-greeting{padding:0.9rem 0 0.7rem;}
+.top-greeting h2{font-size:15px;font-weight:700;margin-bottom:3px;}
+.top-greeting p{font-size:12px;color:#888780;}
+.card{background:#fff;border-radius:14px;padding:1rem;margin-bottom:0.85rem;border:0.5px solid #e0ded8;}
+.q{font-size:14px;font-weight:600;margin-bottom:0.6rem;line-height:1.5;}
+.q-sub{font-size:11px;color:#888780;margin-top:-0.3rem;margin-bottom:0.6rem;}
+
+/* 患者名サジェスト */
+.patient-wrap{position:relative;}
+.patient-input{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #D3D1C7;background:#FAFAF8;color:#1a1a18;font-size:15px;font-family:inherit;}
+.patient-input:focus{outline:none;border-color:#E8873A;}
+.suggest-list{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #D3D1C7;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,0.1);z-index:100;max-height:180px;overflow-y:auto;display:none;}
+.suggest-item{padding:10px 14px;font-size:14px;cursor:pointer;border-bottom:0.5px solid #f0ede8;}
+.suggest-item:last-child{border-bottom:none;}
+.suggest-item:hover,.suggest-item.active{background:#FFF0E4;color:#7a3d0a;}
+.date-input{width:100%;padding:9px 12px;border-radius:10px;border:1px solid #D3D1C7;background:#FAFAF8;color:#1a1a18;font-size:14px;font-family:inherit;margin-top:8px;}
+.date-input:focus{outline:none;border-color:#E8873A;}
+
+/* 前回バナー */
+.prev-banner{background:#FFF8F2;border:1px solid #F5C89A;border-radius:10px;padding:9px 12px;margin-bottom:0.85rem;}
+.prev-banner-label{font-size:10px;color:#c96a1a;font-weight:700;margin-bottom:3px;}
+.prev-banner-text{font-size:12px;color:#555;line-height:1.6;}
+
+/* 領域グリッド */
+.domain-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem;}
+.domain-grid .full{grid-column:1/-1;}
+.domain-btn{background:#fff;border-radius:12px;padding:9px;border:1.5px solid #e0ded8;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all 0.1s;-webkit-tap-highlight-color:transparent;}
+.domain-btn:active{transform:scale(0.97);}
+.domain-btn .di{font-size:20px;width:26px;text-align:center;flex-shrink:0;}
+.domain-btn .dt h3{font-size:12px;font-weight:700;margin-bottom:1px;}
+.domain-btn .dt p{font-size:10px;color:#888780;line-height:1.4;}
+.domain-btn.mother{border-color:#E8873A;}.domain-btn.mother .dt h3{color:#c96a1a;}
+.domain-btn.child{border-color:#E06B9A;}.domain-btn.child .dt h3{color:#a03060;}
+.domain-btn.elder{border-color:#5B9BD5;}.domain-btn.elder .dt h3{color:#2c6fab;}
+.domain-btn.medical{border-color:#3BAA7A;}.domain-btn.medical .dt h3{color:#1d6e4a;}
+.domain-btn.psych{border-color:#8B6BAE;}.domain-btn.psych .dt h3{color:#6b4a8e;}
+.domain-btn.rehab{border-color:#009688;}.domain-btn.rehab .dt h3{color:#00695C;}
+.si-teal{background:#E0F2F1;color:#00695C;}
+.opt.on-teal{background:#E0F2F1;border-color:#009688;color:#004D40;font-weight:600;}
+.pd.done-teal{background:#009688;}.pd.active-teal{background:#00796B;}
+.btn-n.teal{background:#009688;}
+.rec-domain.rd-rehab{background:#E0F2F1;color:#00695C;}
+.bi-score-panel{background:#E0F2F1;border:1.5px solid #009688;border-radius:12px;padding:10px 14px;margin-bottom:0.85rem;display:flex;align-items:center;justify-content:space-between;}
+.bi-total-num{font-size:36px;font-weight:800;color:#009688;line-height:1;}
+.bi-total-unit{font-size:11px;color:#00695C;}
+.bi-judge-txt{font-size:12px;font-weight:700;color:#00695C;text-align:right;}
+.hist-btn{width:100%;padding:11px;border-radius:11px;border:1px solid #D3D1C7;background:#fff;color:#444;font-size:13px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;}
+.hist-btn:active{background:#F0EFE8;}
+
+/* プログレス */
+.progress-wrap{margin-bottom:1.1rem;}
+.progress-bar{display:flex;gap:4px;margin-bottom:4px;}
+.pd{height:3px;flex:1;border-radius:2px;background:#D3D1C7;}
+.pd.done-orange{background:#E8873A;}.pd.done-pink{background:#E06B9A;}
+.pd.done-blue{background:#5B9BD5;}.pd.done-green{background:#3BAA7A;}
+.pd.done-purple{background:#8B6BAE;}
+.pd.active-orange{background:#c96a1a;}.pd.active-pink{background:#a03060;}
+.pd.active-blue{background:#2c6fab;}.pd.active-green{background:#1d6e4a;}
+.pd.active-purple{background:#6b4a8e;}
+.progress-label{font-size:11px;color:#888780;text-align:right;}
+
+/* ステップ */
+.step{display:none;}.step.active{display:block;}
+.step-icon{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600;margin-bottom:9px;display:inline-block;}
+.si-orange{background:#FFF0E4;color:#c96a1a;}
+.si-pink{background:#FEE8F2;color:#a03060;}
+.si-blue{background:#EAF2FB;color:#2c6fab;}
+.si-green{background:#E6F7F0;color:#1d6e4a;}
+.si-purple{background:#F2EDF8;color:#6b4a8e;}
+
+/* opts */
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:0.2rem;}
+.opt{padding:7px 12px;border-radius:18px;border:1px solid #D3D1C7;background:#fff;color:#444;font-size:13px;cursor:pointer;transition:all 0.1s;-webkit-tap-highlight-color:transparent;}
+.opt:active{transform:scale(0.97);}
+.opt.on-orange{background:#FFF0E4;border-color:#E8873A;color:#7a3d0a;font-weight:600;}
+.opt.on-pink{background:#FEE8F2;border-color:#E06B9A;color:#6a1a40;font-weight:600;}
+.opt.on-blue{background:#EAF2FB;border-color:#5B9BD5;color:#1a3f6f;font-weight:600;}
+.opt.on-green{background:#E6F7F0;border-color:#3BAA7A;color:#0f4430;font-weight:600;}
+.opt.on-purple{background:#F2EDF8;border-color:#8B6BAE;color:#3d1f5e;font-weight:600;}
+.opt.on-warn{background:#FAECE7;border-color:#D85A30;color:#4A1B0C;font-weight:600;}
+
+/* 各カード内自由記入欄 */
+.card-note{width:100%;padding:7px 10px;border-radius:8px;border:1px dashed #D3D1C7;background:#FAFAF8;color:#1a1a18;font-size:12px;font-family:inherit;line-height:1.6;resize:none;min-height:40px;margin-top:8px;transition:border-color 0.1s;}
+.card-note:focus{outline:none;border-color:#E8873A;border-style:solid;min-height:60px;}
+.card-note::placeholder{color:#bbb;}
+
+textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid #D3D1C7;background:#FAFAF8;color:#1a1a18;font-size:13px;font-family:inherit;line-height:1.7;resize:vertical;min-height:60px;margin-top:4px;}
+textarea:focus{outline:none;border-color:#E8873A;}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+.vi label{font-size:11px;color:#888780;display:block;margin-bottom:3px;}
+.vi input{width:100%;padding:7px 9px;border-radius:7px;border:1px solid #D3D1C7;background:#FAFAF8;color:#1a1a18;font-size:13px;font-family:inherit;}
+.vi input:focus{outline:none;border-color:#E8873A;}
+
+.navs{display:flex;gap:8px;margin-top:0.9rem;}
+.btn-b{flex:1;padding:11px;border-radius:11px;border:1px solid #D3D1C7;background:#fff;color:#888780;font-size:13px;cursor:pointer;font-family:inherit;}
+.btn-n{flex:2;padding:11px;border-radius:11px;border:none;color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;}
+.btn-n.orange{background:#E8873A;}.btn-n.pink{background:#E06B9A;}
+.btn-n.blue{background:#5B9BD5;}.btn-n.green{background:#3BAA7A;}
+.btn-n.purple{background:#8B6BAE;}
+.btn-n:active{opacity:0.82;}
+
+/* 結果 */
+.result-card{background:#fff;border-radius:14px;padding:1.1rem;margin-bottom:0.85rem;border:0.5px solid #e0ded8;}
+.rl{font-size:11px;color:#888780;letter-spacing:0.06em;margin-bottom:7px;}
+.rt{font-size:13px;color:#1a1a18;line-height:1.9;white-space:pre-wrap;}
+.cbtn{width:100%;padding:12px;border-radius:11px;border:1.5px solid #E8873A;background:#fff;color:#c96a1a;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:7px;font-family:inherit;}
+.cbtn:active{background:#FFF0E4;}
+.rbtn{width:100%;padding:10px;border-radius:11px;border:1px solid #D3D1C7;background:#fff;color:#888780;font-size:13px;cursor:pointer;font-family:inherit;margin-bottom:6px;}
+.rbtn:active{background:#F0EFE8;}
+.copied-msg{text-align:center;color:#E8873A;font-size:12px;margin-bottom:5px;height:15px;}
+
+/* 記録一覧 */
+.hist-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.85rem;}
+.hist-header h2{font-size:15px;font-weight:700;}
+.hist-filter{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:0.85rem;}
+.filt-btn{padding:5px 10px;border-radius:14px;border:1px solid #D3D1C7;background:#fff;color:#444;font-size:11px;cursor:pointer;font-family:inherit;}
+.filt-btn.on{background:#E8873A;border-color:#E8873A;color:#fff;}
+.rec-card{background:#fff;border-radius:11px;padding:0.85rem 1rem;margin-bottom:7px;border:0.5px solid #e0ded8;cursor:pointer;}
+.rec-card:active{background:#F7F6F2;}
+.rec-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;}
+.rec-patient{font-size:13px;font-weight:700;}
+.rec-date{font-size:11px;color:#888780;}
+.rec-domain{font-size:10px;padding:2px 7px;border-radius:9px;margin-bottom:4px;display:inline-block;font-weight:600;}
+.rd-mother{background:#FFF0E4;color:#c96a1a;}.rd-child{background:#FEE8F2;color:#a03060;}
+.rd-elder{background:#EAF2FB;color:#2c6fab;}.rd-medical{background:#E6F7F0;color:#1d6e4a;}
+.rd-psych{background:#F2EDF8;color:#6b4a8e;}
+.rec-text{font-size:11px;color:#555;line-height:1.6;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.empty-msg{text-align:center;padding:2rem;color:#aaa;font-size:13px;}
+
+/* 月次 */
+.month-picker{display:flex;gap:8px;margin-bottom:0.85rem;}
+.month-picker select{flex:1;padding:8px 10px;border-radius:9px;border:1px solid #D3D1C7;background:#FAFAF8;font-size:13px;font-family:inherit;}
+.sum-block{background:#fff;border-radius:11px;padding:0.85rem 1rem;margin-bottom:7px;border:0.5px solid #e0ded8;}
+.sum-patient{font-size:12px;font-weight:700;margin-bottom:5px;}
+.sum-text{font-size:12px;color:#444;line-height:1.8;white-space:pre-wrap;}
+.export-row{display:flex;gap:7px;margin-top:0.85rem;flex-wrap:wrap;}
+.exp-btn{flex:1;min-width:70px;padding:9px;border-radius:9px;border:1.5px solid #E8873A;background:#fff;color:#c96a1a;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;text-align:center;}
+.exp-btn:active{background:#FFF0E4;}
+
+/* EPDS */
+.epds-header{background:linear-gradient(135deg,#F9B8D4,#E8873A);border-radius:14px;padding:1.1rem;margin-bottom:1rem;color:#fff;}
+.epds-header h3{font-size:15px;font-weight:700;margin-bottom:4px;}
+.epds-header p{font-size:12px;opacity:0.9;line-height:1.5;}
+.epds-q-card{background:#fff;border-radius:14px;padding:1rem;margin-bottom:0.85rem;border:0.5px solid #e0ded8;}
+.epds-q-num{font-size:10px;font-weight:700;color:#E06B9A;background:#FEE8F2;padding:2px 8px;border-radius:10px;display:inline-block;margin-bottom:6px;}
+.epds-q-text{font-size:14px;font-weight:600;color:#1a1a18;margin-bottom:10px;line-height:1.5;}
+.epds-opts{display:flex;flex-direction:column;gap:6px;}
+.epds-opt{padding:10px 14px;border-radius:10px;border:1px solid #D3D1C7;background:#FAFAF8;color:#444;font-size:13px;cursor:pointer;text-align:left;transition:all 0.1s;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;gap:10px;}
+.epds-opt:active{transform:scale(0.99);}
+.epds-opt.selected{background:#FEE8F2;border-color:#E06B9A;color:#6a1a40;font-weight:600;}
+.epds-opt .epds-score{font-size:10px;color:#bbb;min-width:20px;}
+.epds-opt.selected .epds-score{color:#E06B9A;}
+.epds-result-wrap{background:#fff;border-radius:14px;padding:1.3rem;margin-bottom:0.85rem;border:0.5px solid #e0ded8;}
+.epds-score-big{text-align:center;margin:1rem 0;}
+.epds-score-num{font-size:52px;font-weight:800;line-height:1;}
+.epds-score-unit{font-size:14px;color:#888780;margin-top:4px;}
+.epds-judge{text-align:center;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:700;margin:10px 0;}
+.epds-judge.low{background:#E6F7F0;color:#1d6e4a;}
+.epds-judge.mid{background:#FFF8E0;color:#7a5a00;}
+.epds-judge.high{background:#FAECE7;color:#7a1a00;}
+.epds-judge.crisis{background:#F5E0E0;color:#5a0000;border:2px solid #D85A30;}
+.epds-detail{margin-top:1rem;}
+.epds-detail-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:0.5px solid #f0ede8;font-size:12px;}
+.epds-detail-row:last-child{border-bottom:none;}
+.epds-detail-q{color:#555;flex:1;line-height:1.4;}
+.epds-detail-s{font-weight:700;min-width:24px;text-align:right;}
+.epds-detail-s.warn{color:#D85A30;}
+.epds-hist-card{background:#fff;border-radius:11px;padding:0.85rem 1rem;margin-bottom:7px;border:0.5px solid #e0ded8;cursor:pointer;}
+.epds-hist-card:active{background:#F7F6F2;}
+.epds-hist-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;}
+.epds-hist-name{font-size:13px;font-weight:700;}
+.epds-hist-date{font-size:11px;color:#888780;}
+.epds-hist-score{font-size:22px;font-weight:800;color:#E06B9A;}
+.epds-hist-judge{font-size:11px;padding:2px 8px;border-radius:8px;display:inline-block;font-weight:600;}
+.epds-trend{display:flex;align-items:flex-end;gap:4px;margin-top:6px;}
+.epds-trend-bar{background:#FEE8F2;border-radius:3px 3px 0 0;min-width:18px;position:relative;transition:height 0.3s;}
+.epds-trend-label{font-size:9px;color:#888780;text-align:center;margin-top:2px;}
+.epds-tab{display:flex;gap:6px;margin-bottom:1rem;}
+.epds-tab-btn{flex:1;padding:8px;border-radius:9px;border:1px solid #D3D1C7;background:#fff;color:#444;font-size:12px;cursor:pointer;font-family:inherit;font-weight:600;}
+.epds-tab-btn.on{background:#E06B9A;border-color:#E06B9A;color:#fff;}
+
+.pt-card{background:#fff;border-radius:12px;padding:0.9rem 1rem;margin-bottom:7px;border:0.5px solid #e0ded8;cursor:pointer;display:flex;align-items:center;justify-content:space-between;}
+.pt-card:active{background:#F7F6F2;}
+.pt-info h3{font-size:13px;font-weight:700;margin-bottom:3px;}
+.pt-info p{font-size:11px;color:#888780;line-height:1.5;}
+.pt-badge{font-size:10px;padding:3px 8px;border-radius:8px;background:#EAF2FB;color:#2c6fab;font-weight:600;white-space:nowrap;}
+.pt-badge.mother{background:#FFF0E4;color:#c96a1a;}
+.pt-badge.psych{background:#F2EDF8;color:#6b4a8e;}
+.pt-badge.medical{background:#E6F7F0;color:#1d6e4a;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.form-row.full{grid-template-columns:1fr;}
+.fl label{font-size:11px;color:#888780;display:block;margin-bottom:3px;font-weight:600;}
+.fl input,.fl select,.fl textarea{width:100%;padding:8px 10px;border-radius:8px;border:1px solid #D3D1C7;background:#FAFAF8;color:#1a1a18;font-size:13px;font-family:inherit;}
+.fl input:focus,.fl select:focus,.fl textarea:focus{outline:none;border-color:#E8873A;}
+.fl textarea{resize:vertical;min-height:56px;}
+.save-btn{width:100%;padding:12px;border-radius:11px;border:none;background:#E8873A;color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:4px;}
+.save-btn:active{opacity:0.82;}
+.del-btn{width:100%;padding:10px;border-radius:11px;border:1px solid #D85A30;background:#fff;color:#D85A30;font-size:13px;cursor:pointer;font-family:inherit;margin-top:6px;}
+
+/* 計画書 */
+.plan-patient-sel{width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid #D3D1C7;background:#FAFAF8;color:#1a1a18;font-size:14px;font-family:inherit;margin-bottom:8px;}
+.plan-patient-sel:focus{outline:none;border-color:#E8873A;}
+.plan-month-sel{width:100%;padding:9px 12px;border-radius:10px;border:1px solid #D3D1C7;background:#FAFAF8;color:#1a1a18;font-size:14px;font-family:inherit;margin-bottom:12px;}
+.plan-section{background:#fff;border-radius:12px;padding:1rem;margin-bottom:0.85rem;border:0.5px solid #e0ded8;}
+.plan-section-title{font-size:12px;font-weight:700;color:#c96a1a;background:#FFF0E4;padding:4px 10px;border-radius:6px;margin-bottom:10px;display:inline-block;}
+.plan-field{margin-bottom:10px;}
+.plan-field label{font-size:11px;color:#888780;font-weight:600;display:block;margin-bottom:4px;}
+.plan-field textarea{width:100%;padding:8px 10px;border-radius:8px;border:1px solid #D3D1C7;background:#FAFAF8;color:#1a1a18;font-size:13px;font-family:inherit;line-height:1.7;resize:vertical;min-height:80px;}
+.plan-field textarea:focus{outline:none;border-color:#E8873A;}
+.plan-opts{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;}
+.plan-opt{padding:6px 11px;border-radius:16px;border:1px solid #D3D1C7;background:#fff;color:#444;font-size:12px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.plan-opt.on{background:#FFF0E4;border-color:#E8873A;color:#7a3d0a;font-weight:600;}
+.plan-result{background:#fff;border-radius:14px;padding:1.2rem;margin-bottom:0.85rem;border:0.5px solid #e0ded8;}
+.plan-result-text{font-size:13px;color:#1a1a18;line-height:1.9;white-space:pre-wrap;font-family:'Hiragino Sans','Noto Sans JP',monospace;}
+.gen-btn{width:100%;padding:12px;border-radius:11px;border:none;background:#E8873A;color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;margin-bottom:8px;}
+.gen-btn:active{opacity:0.82;}
+.section-divider{border:none;border-top:1px dashed #D3D1C7;margin:12px 0;}
+
+.detail-back{font-size:12px;color:#888780;cursor:pointer;margin-bottom:0.85rem;display:flex;align-items:center;gap:3px;}
+.report-meta{font-size:12px;color:#888780;margin-bottom:0.8rem;}
+.report-block{background:#fff;border-radius:12px;padding:1.1rem;margin-bottom:0.8rem;border:0.5px solid #e0ded8;}
+.report-name{font-size:13px;font-weight:700;color:#c96a1a;margin-bottom:8px;}
+.report-text{font-size:13px;color:#1a1a18;line-height:1.9;white-space:pre-wrap;}
+.detail-rec{background:#fff;border-radius:13px;padding:1.1rem;margin-bottom:0.85rem;border:0.5px solid #e0ded8;}
+
+/* ========== 経営管理 ========== */
+.keiei-header{background:linear-gradient(135deg,#1d4ed8,#2563EB);border-radius:14px;padding:1.1rem;margin-bottom:1rem;color:#fff;}
+.keiei-header h3{font-size:15px;font-weight:700;margin-bottom:3px;}
+.keiei-header p{font-size:11px;opacity:0.85;line-height:1.6;}
+.keiei-tab{display:flex;gap:6px;margin-bottom:1rem;}
+.keiei-tab-btn{flex:1;padding:9px;border-radius:10px;border:1px solid #D3D1C7;background:#fff;color:#444;font-size:12px;cursor:pointer;font-family:inherit;font-weight:600;}
+.keiei-tab-btn.on{background:#2563EB;border-color:#2563EB;color:#fff;}
+.keiei-label{font-size:11px;color:#888780;font-weight:600;display:block;margin-bottom:4px;}
+.keiei-field{margin-bottom:10px;}
+.keiei-sel{width:100%;padding:9px 12px;border-radius:10px;border:1px solid #D3D1C7;background:#FAFAF8;color:#1a1a18;font-size:13px;font-family:inherit;}
+.keiei-sel:focus{outline:none;border-color:#2563EB;}
+.keiei-input{width:100%;padding:9px 12px;border-radius:10px;border:1px solid #D3D1C7;background:#FAFAF8;color:#1a1a18;font-size:13px;font-family:inherit;}
+.keiei-input:focus{outline:none;border-color:#2563EB;}
+.keiei-btn{width:100%;padding:12px;border-radius:11px;border:none;background:#2563EB;color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:4px;}
+.keiei-btn:active{opacity:0.82;}
+.summary-kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:0.85rem;}
+.kpi-card{background:#fff;border-radius:12px;padding:0.85rem;border:0.5px solid #e0ded8;text-align:center;}
+.kpi-label{font-size:10px;color:#888780;margin-bottom:5px;}
+.kpi-value{font-size:20px;font-weight:800;line-height:1;}
+.kpi-value.kv-blue{color:#2563EB;}.kpi-value.kv-red{color:#D85A30;}.kpi-value.kv-green{color:#1d6e4a;}
+.jnl-card{background:#fff;border-radius:11px;padding:0.85rem 1rem;margin-bottom:7px;border:0.5px solid #e0ded8;}
+.jnl-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.jnl-date{font-size:11px;color:#888780;}
+.jnl-amt{font-size:14px;font-weight:700;color:#1a1a18;}
+.jnl-entry{display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap;}
+.jnl-sep{color:#888;font-size:12px;}
+.acc-badge{font-size:11px;padding:3px 8px;border-radius:7px;font-weight:600;}
+.acc-badge.asset{background:#EAF2FB;color:#2c6fab;}
+.acc-badge.liability{background:#F2EDF8;color:#6b4a8e;}
+.acc-badge.revenue{background:#E6F7F0;color:#1d6e4a;}
+.acc-badge.expense{background:#FAECE7;color:#7a1a00;}
+.jnl-memo-txt{font-size:11px;color:#888780;}
+.pl-section{background:#fff;border-radius:12px;padding:1rem;margin-bottom:0.85rem;border:0.5px solid #e0ded8;}
+.pl-sec-title{font-size:12px;font-weight:700;padding:3px 10px;border-radius:6px;margin-bottom:10px;display:inline-block;}
+.pl-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:0.5px solid #f0ede8;font-size:13px;}
+.pl-row:last-child{border-bottom:none;}
+.pl-row-name{color:#444;flex:1;}
+.pl-row-amt{font-weight:600;white-space:nowrap;}
+.pl-subtotal{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:9px;margin-top:8px;font-size:13px;font-weight:700;}
+.pl-total-row{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:11px;font-size:15px;font-weight:700;margin-bottom:0.85rem;}
+.pl-total-row.profit{background:#E6F7F0;color:#0f4430;}
+.pl-total-row.loss{background:#FAECE7;color:#4A1B0C;}
+.hint-card{background:#F7F6F2;border-radius:11px;padding:0.85rem 1rem;border:0.5px solid #e0ded8;font-size:12px;color:#666;line-height:1.9;}
+.hint-card b{color:#2563EB;}
+</style>
+</head>
+<body ontouchstart="">
+
+<div class="header">
+  <div>
+    <div class="header-title">訪問看護記録 自動生成</div>
+    <div class="header-sub">訪問看護ステーション 翼</div>
+  </div>
+  <div class="header-nav">
+    <button class="hnav-btn" onclick="showScreen('top')">入力</button>
+    <button class="hnav-btn" onclick="showHistScreen()">記録</button>
+    <button class="hnav-btn" onclick="showMonthScreen()">月次</button>
+    <button class="hnav-btn" onclick="showPatientListScreen()">患者</button>
+    <button class="hnav-btn" onclick="showPlanScreen()">計画書</button>
+    <button class="hnav-btn" style="background:rgba(232,135,186,0.35);" onclick="showEpdsScreen()">EPDS</button>
+    <button class="hnav-btn" style="background:rgba(0,150,136,0.35);" onclick="startDomainNav('rehab')">リハ</button>
+    <button class="hnav-btn" style="background:rgba(37,99,235,0.4);" onclick="showKeiei()">経営</button>
+  </div>
+</div>
+
+<div class="app">
+
+<!-- ========== TOP ========== -->
+<div class="screen active" id="sc-top">
+  <div class="top-greeting"><h2>今日の訪問種別を選択</h2><p>患者名・日付を入力後、領域を選んでください</p></div>
+
+  <div class="card">
+    <div class="q">患者名・訪問日</div>
+    <div class="patient-wrap">
+      <input type="text" class="patient-input" id="inp-patient" placeholder="例：山田 花子"
+        oninput="onPatientInput()" onkeydown="onPatientKeydown(event)" autocomplete="off">
+      <div class="suggest-list" id="suggest-list"></div>
+    </div>
+    <input type="date" class="date-input" id="inp-date">
+  </div>
+
+  <div id="prev-banner-top" style="display:none;" class="prev-banner">
+    <div class="prev-banner-label">⏱ 前回記録あり</div>
+    <div class="prev-banner-text" id="prev-banner-txt"></div>
+  </div>
+
+  <div class="domain-grid">
+    <div class="domain-btn mother" onclick="startDomain('mother')">
+      <div class="di">🍼</div><div class="dt"><h3>母子ケア</h3><p>産後・授乳<br>乳房・産後うつ</p></div>
+    </div>
+    <div class="domain-btn child" onclick="startDomain('child')">
+      <div class="di">🧒</div><div class="dt"><h3>幼児・小児</h3><p>発達・発熱<br>呼吸・哺育</p></div>
+    </div>
+    <div class="domain-btn elder" onclick="startDomain('elder')">
+      <div class="di">🏠</div><div class="dt"><h3>介護</h3><p>バイタル・処置<br>ADL・創部</p></div>
+    </div>
+    <div class="domain-btn medical" onclick="startDomain('medical')">
+      <div class="di">🩺</div><div class="dt"><h3>医療</h3><p>疾患管理<br>医療機器・点滴</p></div>
+    </div>
+    <div class="domain-btn psych full" onclick="startDomain('psych')">
+      <div class="di">🌿</div><div class="dt"><h3>精神科訪問看護</h3><p>気分・睡眠・服薬・希死念慮スクリーニング</p></div>
+    </div>
+    <div class="domain-btn rehab full" onclick="startDomain('rehab')">
+      <div class="di">🦵</div><div class="dt"><h3>リハビリ訪問看護</h3><p>バーセルインデックス・PT記録・BI別添出力</p></div>
+    </div>
+  </div>
+  <button class="hist-btn" onclick="showHistScreen()">📋 過去の記録を見る</button>
+</div>
+
+<!-- ========== 介護 ========== -->
+<div class="screen" id="sc-elder">
+  <div class="progress-wrap"><div class="progress-bar" id="pb-elder"></div><div class="progress-label" id="pl-elder">1 / 5</div></div>
+
+  <div class="step active" id="e0">
+    <div class="step-icon si-blue">ステップ 1 — 全体状態・バイタル</div>
+    <div class="card">
+      <div class="q">全体的な状態</div>
+      <div class="opts">
+        <button class="opt on-blue" onclick="selE(this,'overall','著変なし、安定している')">安定</button>
+        <button class="opt" onclick="selE(this,'overall','ほぼ安定しているが経過観察が必要')">ほぼ安定</button>
+        <button class="opt on-warn" onclick="selE(this,'overall','やや不安定な状態であり注意が必要')">やや不安定</button>
+        <button class="opt on-warn" onclick="selE(this,'overall','不安定であり継続的な観察が必要')">不安定</button>
+      </div>
+      <textarea class="card-note" id="note-e-overall" placeholder="補足を入力…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">バイタルサイン</div>
+      <div class="opts">
+        <button class="opt on-blue" onclick="selE(this,'vital','異常なし');toggleEl('evd',false)">異常なし</button>
+        <button class="opt" onclick="selE(this,'vital','要確認');toggleEl('evd',true)">数値を入力</button>
+      </div>
+      <div class="vgrid" id="evd" style="display:none;">
+        <div class="vi"><label>体温(℃)</label><input type="number" id="evt" placeholder="36.5" step="0.1"></div>
+        <div class="vi"><label>血圧(高/低)</label><input type="text" id="evbp" placeholder="120/80"></div>
+        <div class="vi"><label>脈拍(回/分)</label><input type="number" id="evp" placeholder="72"></div>
+        <div class="vi"><label>SpO2(%)</label><input type="number" id="evsp" placeholder="98"></div>
+      </div>
+      <textarea class="card-note" id="note-e-vital" placeholder="バイタルに関する補足…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">食事・水分</div>
+      <div class="opts">
+        <button class="opt on-blue" onclick="selE(this,'food','食事・水分摂取良好とのこと')">良好</button>
+        <button class="opt" onclick="selE(this,'food','食事摂取量やや少なめとのこと')">やや少ない</button>
+        <button class="opt" onclick="selE(this,'food','食事・水分摂取不良')">不良</button>
+        <button class="opt" onclick="selE(this,'food','')">確認せず</button>
+      </div>
+      <textarea class="card-note" id="note-e-food" placeholder="食事に関する補足…"></textarea>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="showScreen('top')">戻る</button><button class="btn-n blue" onclick="goE(0,1)">次へ</button></div>
+  </div>
+
+  <div class="step" id="e1">
+    <div class="step-icon si-blue">ステップ 2 — 処置内容</div>
+    <div class="card">
+      <div class="q">今日の処置</div><div class="q-sub">複数選択可</div>
+      <div class="opts">
+        <button class="opt" onclick="togE(this,'treat','褥瘡処置')">褥瘡処置</button>
+        <button class="opt" onclick="togE(this,'treat','足趾処置')">足趾処置</button>
+        <button class="opt" onclick="togE(this,'treat','創傷処置')">創傷処置</button>
+        <button class="opt" onclick="togE(this,'treat','足浴')">足浴</button>
+        <button class="opt" onclick="togE(this,'treat','清拭介助')">清拭介助</button>
+        <button class="opt" onclick="togE(this,'treat','入浴介助')">入浴介助</button>
+        <button class="opt" onclick="togE(this,'treat','服薬確認・管理')">服薬確認</button>
+        <button class="opt" onclick="togE(this,'treat','吸引')">吸引</button>
+        <button class="opt" onclick="togE(this,'treat','経管栄養管理')">経管栄養</button>
+        <button class="opt" onclick="togE(this,'treat','環境整備')">環境整備</button>
+      </div>
+      <textarea class="card-note" id="note-e-treat" placeholder="処置の詳細・補足…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">使用薬剤・材料</div>
+      <textarea id="emed" placeholder="例：ゲーベン塗布、ガーゼ保護、ヒルドイド塗布"></textarea>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="goE(1,0)">戻る</button><button class="btn-n blue" onclick="goE(1,2)">次へ</button></div>
+  </div>
+
+  <div class="step" id="e2">
+    <div class="step-icon si-blue">ステップ 3 — 創部・排泄</div>
+    <div class="card">
+      <div class="q">創部・患部の状態</div>
+      <div class="opts">
+        <button class="opt on-blue" onclick="selE(this,'wound','改善傾向にあり治癒に向かっている')">改善傾向</button>
+        <button class="opt" onclick="selE(this,'wound','前回と大きな変化はない')">変化なし</button>
+        <button class="opt on-warn" onclick="selE(this,'wound','やや悪化しており引き続き経過観察が必要')">やや悪化</button>
+        <button class="opt on-warn" onclick="selE(this,'wound','悪化しており対応が必要')">悪化</button>
+        <button class="opt" onclick="selE(this,'wound','')">処置なし</button>
+      </div>
+      <textarea class="card-note" id="note-e-wound" placeholder="部位・色調・大きさなど…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">感染兆候</div>
+      <div class="opts">
+        <button class="opt on-blue" onclick="selE(this,'infect','感染兆候なし')">なし</button>
+        <button class="opt on-warn" onclick="selE(this,'infect','感染兆候あり、要観察')">あり・要観察</button>
+        <button class="opt" onclick="selE(this,'infect','')">該当なし</button>
+      </div>
+      <textarea class="card-note" id="note-e-infect" placeholder="滲出液・発赤・熱感など…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">排便</div>
+      <div class="opts">
+        <button class="opt on-blue" onclick="selE(this,'stool','排便あり')">あり</button>
+        <button class="opt" onclick="selE(this,'stool','排便なし（便秘傾向）')">なし・便秘</button>
+        <button class="opt on-warn" onclick="selE(this,'stool','下痢便・軟便あり')">下痢・軟便</button>
+        <button class="opt" onclick="selE(this,'stool','')">確認せず</button>
+      </div>
+      <div class="vgrid" style="margin-top:8px;">
+        <div class="vi"><label>回数（回/日）</label><input type="number" id="e-stool-cnt" placeholder="1"></div>
+        <div class="vi"><label>ブリストル分類</label>
+          <select id="e-stool-type" style="width:100%;padding:7px 9px;border-radius:7px;border:1px solid #D3D1C7;background:#FAFAF8;font-size:12px;font-family:inherit;">
+            <option value="">選択</option>
+            <option value="コロコロ便（1型）">1型：コロコロ</option>
+            <option value="硬い便（2型）">2型：硬め</option>
+            <option value="やや硬い便（3型）">3型：やや硬め</option>
+            <option value="普通便（4型）">4型：普通</option>
+            <option value="やや軟らかい便（5型）">5型：やや軟らか</option>
+            <option value="泥状便（6型）">6型：泥状</option>
+            <option value="水様便（7型）">7型：水様</option>
+          </select>
+        </div>
+      </div>
+      <textarea class="card-note" id="note-e-stool" placeholder="色・臭い・出血の有無など…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">排尿・失禁</div>
+      <div class="opts">
+        <button class="opt on-blue" onclick="selE(this,'urine','排尿問題なし')">問題なし</button>
+        <button class="opt on-warn" onclick="selE(this,'urine','尿量減少あり、要観察')">尿量減少</button>
+        <button class="opt on-warn" onclick="selE(this,'urine','尿失禁あり')">尿失禁あり</button>
+        <button class="opt" onclick="selE(this,'urine','カテーテル管理中')">カテーテル中</button>
+        <button class="opt" onclick="selE(this,'urine','')">確認せず</button>
+      </div>
+      <textarea class="card-note" id="note-e-urine" placeholder="尿色・尿量・混濁の有無など…"></textarea>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="goE(2,1)">戻る</button><button class="btn-n blue" onclick="goE(2,3)">次へ</button></div>
+  </div>
+
+  <div class="step" id="e3">
+    <div class="step-icon si-blue">ステップ 4 — 観察・ADL詳細</div>
+    <div class="card">
+      <div class="q">観察事項</div><div class="q-sub">複数選択可</div>
+      <div class="opts">
+        <button class="opt" onclick="togE(this,'obs','声かけに対して発語あり、意思疎通良好')">発語・意思疎通良好</button>
+        <button class="opt" onclick="togE(this,'obs','湿性咳嗽あり、痰がらみを認める')">湿性咳嗽あり</button>
+        <button class="opt" onclick="togE(this,'obs','時折喘鳴様のゴロ音あり')">喘鳴あり</button>
+        <button class="opt" onclick="togE(this,'obs','肺野に雑音なし')">肺雑音なし</button>
+        <button class="opt" onclick="togE(this,'obs','四肢末梢に冷感あり')">四肢冷感あり</button>
+        <button class="opt" onclick="togE(this,'obs','下肢に浮腫を認める')">浮腫あり</button>
+        <button class="opt" onclick="togE(this,'obs','疼痛の訴えあり')">疼痛あり</button>
+        <button class="opt" onclick="togE(this,'obs','傾眠傾向あり')">傾眠傾向</button>
+      </div>
+      <textarea class="card-note" id="note-e-obs" placeholder="観察の詳細・補足…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">移動・歩行</div>
+      <div class="opts">
+        <button class="opt on-blue" onclick="selE(this,'adl_move','屋内歩行自立')">歩行自立</button>
+        <button class="opt" onclick="selE(this,'adl_move','歩行器・杖使用にて移動可')">歩行器・杖使用</button>
+        <button class="opt" onclick="selE(this,'adl_move','車椅子使用')">車椅子</button>
+        <button class="opt on-warn" onclick="selE(this,'adl_move','ベッド上生活、移動に全介助が必要')">全介助</button>
+        <button class="opt" onclick="selE(this,'adl_move','')">確認せず</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q">食事・摂取方法</div>
+      <div class="opts">
+        <button class="opt on-blue" onclick="selE(this,'adl_eat','経口摂取自立')">経口自立</button>
+        <button class="opt" onclick="selE(this,'adl_eat','経口摂取・一部介助')">経口・一部介助</button>
+        <button class="opt" onclick="selE(this,'adl_eat','とろみ食・刻み食対応中')">とろみ・刻み食</button>
+        <button class="opt" onclick="selE(this,'adl_eat','経管栄養管理中')">経管栄養</button>
+        <button class="opt" onclick="selE(this,'adl_eat','')">確認せず</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q">入浴・清潔</div>
+      <div class="opts">
+        <button class="opt on-blue" onclick="selE(this,'adl_bath','入浴自立')">自立</button>
+        <button class="opt" onclick="selE(this,'adl_bath','入浴・一部介助')">一部介助</button>
+        <button class="opt" onclick="selE(this,'adl_bath','清拭・全介助')">清拭・全介助</button>
+        <button class="opt" onclick="selE(this,'adl_bath','')">確認せず</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q">介護者の状況</div>
+      <div class="opts">
+        <button class="opt" onclick="selE(this,'carer','介護者も安定している様子')">安定</button>
+        <button class="opt on-warn" onclick="selE(this,'carer','介護者に疲弊感がみられる')">疲弊感あり</button>
+        <button class="opt on-warn" onclick="selE(this,'carer','介護者不在・独居のため要注意')">独居・不在</button>
+        <button class="opt" onclick="selE(this,'carer','')">確認せず</button>
+      </div>
+      <textarea class="card-note" id="note-e-carer" placeholder="介護者からの訴えや様子など…"></textarea>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="goE(3,2)">戻る</button><button class="btn-n blue" onclick="goE(3,4)">次へ</button></div>
+  </div>
+
+  <div class="step" id="e4">
+    <div class="step-icon si-blue">ステップ 5 — ターミナル（該当時のみ）</div>
+    <div class="card">
+      <div class="q">ターミナルケア対応</div>
+      <div class="opts">
+        <button class="opt on-blue" onclick="selE(this,'terminal','');toggleEl('terminal-detail',false)">非該当</button>
+        <button class="opt on-warn" onclick="selE(this,'terminal','ターミナル期にあり');toggleEl('terminal-detail',true)">ターミナル期</button>
+      </div>
+    </div>
+    <div id="terminal-detail" style="display:none;">
+      <div class="card">
+        <div class="q">意識・全身状態</div>
+        <div class="opts">
+          <button class="opt" onclick="selE(this,'term_conscious','意識清明、コミュニケーション可能')">意識清明</button>
+          <button class="opt" onclick="selE(this,'term_conscious','傾眠傾向あるが呼びかけに反応あり')">傾眠・反応あり</button>
+          <button class="opt on-warn" onclick="selE(this,'term_conscious','刺激に対して最小限の反応のみ')">反応最小限</button>
+          <button class="opt on-warn" onclick="selE(this,'term_conscious','意識消失、反応なし')">意識消失</button>
+        </div>
+        <div class="vgrid" style="margin-top:8px;">
+          <div class="vi"><label>JCSスコア</label>
+            <select id="e-jcs" style="width:100%;padding:7px 9px;border-radius:7px;border:1px solid #D3D1C7;background:#FAFAF8;font-size:12px;font-family:inherit;">
+              <option value="">選択</option>
+              <option value="JCS 0（清明）">0：清明</option>
+              <option value="JCS 1（見当識あり）">1：概ね清明</option>
+              <option value="JCS 2（失見当識）">2：失見当識</option>
+              <option value="JCS 3（名前・生年月日不明）">3：名前不明</option>
+              <option value="JCS 10（普通の呼びかけで開眼）">10：呼びかけ開眼</option>
+              <option value="JCS 20（大声で開眼）">20：大声開眼</option>
+              <option value="JCS 30（痛み刺激で開眼）">30：痛み刺激</option>
+              <option value="JCS 100（痛みで払いのける）">100：払いのける</option>
+              <option value="JCS 200（少し動かす）">200：少し動かす</option>
+              <option value="JCS 300（全く動かない）">300：無反応</option>
+            </select>
+          </div>
+          <div class="vi"><label>疼痛NRS（0〜10）</label><input type="number" id="e-nrs" placeholder="0" min="0" max="10"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="q">疼痛コントロール</div>
+        <div class="opts">
+          <button class="opt on-blue" onclick="selE(this,'term_pain','疼痛コントロール良好、苦痛の訴えなし')">良好・訴えなし</button>
+          <button class="opt" onclick="selE(this,'term_pain','鎮痛薬使用中、概ね疼痛コントロール可')">薬使用・概ね良好</button>
+          <button class="opt on-warn" onclick="selE(this,'term_pain','疼痛・苦痛の訴えあり、対応検討が必要')">苦痛訴えあり</button>
+        </div>
+        <textarea class="card-note" id="note-e-term-pain" placeholder="使用薬剤・投与方法・効果など…"></textarea>
+      </div>
+      <div class="card">
+        <div class="q">呼吸状態</div>
+        <div class="opts">
+          <button class="opt on-blue" onclick="selE(this,'term_resp','呼吸状態安定')">安定</button>
+          <button class="opt" onclick="selE(this,'term_resp','下顎呼吸あり')">下顎呼吸</button>
+          <button class="opt on-warn" onclick="selE(this,'term_resp','チェーンストークス呼吸を認める')">チェーンストークス</button>
+          <button class="opt on-warn" onclick="selE(this,'term_resp','死前喘鳴あり')">死前喘鳴</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="q">家族への対応・意思確認</div>
+        <div class="opts">
+          <button class="opt" onclick="togE(this,'term_family','家族に現在の状態を説明した')">状態説明済</button>
+          <button class="opt" onclick="togE(this,'term_family','看取りに向けた心理的支援を行った')">心理的支援</button>
+          <button class="opt" onclick="togE(this,'term_family','家族の意向・希望を確認した')">意向確認</button>
+          <button class="opt" onclick="togE(this,'term_family','主治医・ケアマネへ連絡・連携した')">多職種連携</button>
+        </div>
+        <textarea class="card-note" id="note-e-term-family" placeholder="家族の言葉・反応・希望など…"></textarea>
+      </div>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="goE(4,3)">戻る</button><button class="btn-n blue" onclick="goE(4,5)">次へ</button></div>
+  </div>
+
+  <div class="step" id="e5">
+    <div class="step-icon si-blue">ステップ 6 — 次回訪問</div>
+    <div class="card"><div class="q">次回の訪問予定</div><div class="q-sub">複数選択可</div><div class="opts" id="nv-elder"></div></div>
+    <div class="card">
+      <div class="q">次回の主な目的</div><div class="q-sub">複数選択可</div>
+      <div class="opts">
+        <button class="opt" onclick="togE(this,'np','同処置継続のため')">同処置継続</button>
+        <button class="opt" onclick="togE(this,'np','経過観察のため')">経過観察</button>
+        <button class="opt" onclick="togE(this,'np','状態評価のため')">状態評価</button>
+        <button class="opt" onclick="togE(this,'np','生活支援のため')">生活支援</button>
+        <button class="opt" onclick="togE(this,'np','看取り支援のため')">看取り支援</button>
+      </div>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="goE(5,4)">戻る</button><button class="btn-n blue" onclick="buildElder()">記録を生成する</button></div>
+  </div>
+</div>
+
+<!-- ========== 母子ケア ========== -->
+<div class="screen" id="sc-mother">
+  <div class="progress-wrap"><div class="progress-bar" id="pb-mother"></div><div class="progress-label" id="pl-mother">1 / 4</div></div>
+
+  <div class="step active" id="m0">
+    <div class="step-icon si-orange">ステップ 1 — 母体の状態</div>
+    <div class="card">
+      <div class="q">全体的な状態</div>
+      <div class="opts">
+        <button class="opt on-orange" onclick="selM(this,'overall','産後の経過良好、安定している')">良好・安定</button>
+        <button class="opt" onclick="selM(this,'overall','経過はほぼ良好だが継続観察が必要')">ほぼ良好</button>
+        <button class="opt on-warn" onclick="selM(this,'overall','やや不安定な状態であり注意が必要')">やや不安定</button>
+      </div>
+      <textarea class="card-note" id="note-m-overall" placeholder="補足を入力…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">授乳状況</div>
+      <div class="opts">
+        <button class="opt" onclick="selM(this,'nursing','直母にて授乳できている')">直母</button>
+        <button class="opt" onclick="selM(this,'nursing','搾乳にて対応中')">搾乳</button>
+        <button class="opt" onclick="selM(this,'nursing','混合栄養にて対応中')">混合</button>
+        <button class="opt" onclick="selM(this,'nursing','人工乳にて対応中')">人工乳</button>
+      </div>
+      <textarea class="card-note" id="note-m-nursing" placeholder="授乳回数・時間・飲み具合など…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">乳房の状態</div>
+      <div class="opts">
+        <button class="opt on-orange" onclick="selM(this,'breast','乳房の張りや熱感なし、異常認めず')">異常なし</button>
+        <button class="opt on-warn" onclick="selM(this,'breast','乳房に張り・熱感あり、乳腺炎に注意')">張り・熱感あり</button>
+        <button class="opt on-warn" onclick="selM(this,'breast','乳頭トラブル（亀裂・疼痛）あり')">乳頭トラブル</button>
+        <button class="opt" onclick="selM(this,'breast','')">確認せず</button>
+      </div>
+      <textarea class="card-note" id="note-m-breast" placeholder="乳房の状態の詳細…"></textarea>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="showScreen('top')">戻る</button><button class="btn-n orange" onclick="goM(0,1)">次へ</button></div>
+  </div>
+
+  <div class="step" id="m1">
+    <div class="step-icon si-orange">ステップ 2 — メンタル・生活</div>
+    <div class="card">
+      <div class="q">気分・精神状態</div>
+      <div class="opts">
+        <button class="opt on-orange" onclick="selM(this,'mood','気分の落ち込みや不安の訴えなし')">問題なし</button>
+        <button class="opt on-warn" onclick="selM(this,'mood','気分の落ち込みや不安の訴えあり、継続観察が必要')">落ち込み・不安あり</button>
+        <button class="opt on-warn" onclick="selM(this,'mood','強い不安・抑うつ傾向を認め専門的支援の検討が必要')">強い不安・抑うつ</button>
+      </div>
+      <textarea class="card-note" id="note-m-mood" placeholder="本人の言葉・様子など…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">睡眠状況</div>
+      <div class="opts">
+        <button class="opt on-orange" onclick="selM(this,'sleep','育児合間に睡眠が確保できている')">確保できている</button>
+        <button class="opt" onclick="selM(this,'sleep','睡眠不足が続いており疲労感の訴えあり')">不足・疲労あり</button>
+        <button class="opt" onclick="selM(this,'sleep','')">確認せず</button>
+      </div>
+      <textarea class="card-note" id="note-m-sleep" placeholder="睡眠時間・質など…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">家族・サポート状況</div>
+      <div class="opts">
+        <button class="opt on-orange" onclick="selM(this,'support','家族のサポートあり、環境は整っている')">サポートあり</button>
+        <button class="opt on-warn" onclick="selM(this,'support','家族のサポートが乏しく孤立傾向がみられる')">サポート乏しい</button>
+        <button class="opt" onclick="selM(this,'support','')">確認せず</button>
+      </div>
+      <textarea class="card-note" id="note-m-support" placeholder="サポート体制の詳細…"></textarea>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="goM(1,0)">戻る</button><button class="btn-n orange" onclick="goM(1,2)">次へ</button></div>
+  </div>
+
+  <div class="step" id="m2">
+    <div class="step-icon si-orange">ステップ 3 — 児の状態</div>
+    <div class="card">
+      <div class="q">児の全体的な状態</div>
+      <div class="opts">
+        <button class="opt on-orange" onclick="selM(this,'baby','児は活気あり、状態良好')">良好・活気あり</button>
+        <button class="opt" onclick="selM(this,'baby','経過観察が必要な様子あり')">経過観察</button>
+        <button class="opt on-warn" onclick="selM(this,'baby','児の状態に懸念あり、対応が必要')">懸念あり</button>
+      </div>
+      <textarea class="card-note" id="note-m-baby" placeholder="啼泣・哺乳・睡眠など…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">黄疸・体重</div>
+      <div class="opts">
+        <button class="opt on-orange" onclick="selM(this,'jaundice','黄疸の増強なし')">黄疸なし</button>
+        <button class="opt on-warn" onclick="selM(this,'jaundice','黄疸の増強あり、要観察')">黄疸あり・要観察</button>
+        <button class="opt" onclick="selM(this,'jaundice','')">確認せず</button>
+      </div>
+      <div class="vgrid" style="margin-top:8px;">
+        <div class="vi"><label>体重(g)</label><input type="number" id="mweight" placeholder="3200"></div>
+        <div class="vi"><label>日齢</label><input type="number" id="mage" placeholder="5"></div>
+      </div>
+      <textarea class="card-note" id="note-m-jaundice" placeholder="黄疸の部位・程度など…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">指導内容</div>
+      <textarea id="mdetail" placeholder="例：授乳姿勢の確認、抱っこの仕方を指導した"></textarea>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="goM(2,1)">戻る</button><button class="btn-n orange" onclick="goM(2,3)">次へ</button></div>
+  </div>
+
+  <div class="step" id="m3">
+    <div class="step-icon si-orange">ステップ 4 — 次回訪問</div>
+    <div class="card"><div class="q">次回の訪問予定</div><div class="q-sub">複数選択可</div><div class="opts" id="nv-mother"></div></div>
+    <div class="card">
+      <div class="q">次回の主な目的</div><div class="q-sub">複数選択可</div>
+      <div class="opts">
+        <button class="opt" onclick="togM(this,'np','授乳・乳房状態の確認のため')">授乳・乳房確認</button>
+        <button class="opt" onclick="togM(this,'np','精神状態・生活支援のため')">精神・生活支援</button>
+        <button class="opt" onclick="togM(this,'np','児の体重・黄疸確認のため')">児の経過確認</button>
+        <button class="opt" onclick="togM(this,'np','総合的な経過観察のため')">総合観察</button>
+      </div>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="goM(3,2)">戻る</button><button class="btn-n orange" onclick="buildMother()">記録を生成する</button></div>
+  </div>
+</div>
+
+<!-- ========== 幼児・小児 ========== -->
+<div class="screen" id="sc-child">
+  <div class="progress-wrap"><div class="progress-bar" id="pb-child"></div><div class="progress-label" id="pl-child">1 / 3</div></div>
+
+  <div class="step active" id="c0">
+    <div class="step-icon si-pink">ステップ 1 — 全体・バイタル</div>
+    <div class="card">
+      <div class="q">全体的な状態</div>
+      <div class="opts">
+        <button class="opt on-pink" onclick="selC(this,'overall','活気あり、全体的に安定している')">良好・活気あり</button>
+        <button class="opt" onclick="selC(this,'overall','やや元気がなく経過観察が必要')">やや元気なし</button>
+        <button class="opt on-warn" onclick="selC(this,'overall','ぐったり感あり、注意が必要')">ぐったり感あり</button>
+      </div>
+      <textarea class="card-note" id="note-c-overall" placeholder="補足を入力…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">バイタルサイン</div>
+      <div class="opts">
+        <button class="opt on-pink" onclick="selC(this,'vital','異常なし');toggleEl('cvd',false)">異常なし</button>
+        <button class="opt" onclick="selC(this,'vital','要確認');toggleEl('cvd',true)">数値を入力</button>
+      </div>
+      <div class="vgrid" id="cvd" style="display:none;">
+        <div class="vi"><label>体温(℃)</label><input type="number" id="cvt" placeholder="37.0" step="0.1"></div>
+        <div class="vi"><label>SpO2(%)</label><input type="number" id="cvsp" placeholder="98"></div>
+        <div class="vi"><label>脈拍(回/分)</label><input type="number" id="cvp" placeholder="100"></div>
+        <div class="vi"><label>呼吸数(回/分)</label><input type="number" id="cvrr" placeholder="24"></div>
+      </div>
+      <textarea class="card-note" id="note-c-vital" placeholder="バイタルの補足…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">主な症状</div><div class="q-sub">複数選択可</div>
+      <div class="opts">
+        <button class="opt" onclick="togC(this,'sym','発熱あり')">発熱あり</button>
+        <button class="opt" onclick="togC(this,'sym','咳嗽あり')">咳嗽あり</button>
+        <button class="opt" onclick="togC(this,'sym','喘鳴あり')">喘鳴あり</button>
+        <button class="opt" onclick="togC(this,'sym','嘔吐あり')">嘔吐あり</button>
+        <button class="opt" onclick="togC(this,'sym','下痢あり')">下痢あり</button>
+        <button class="opt" onclick="togC(this,'sym','発疹あり')">発疹あり</button>
+        <button class="opt" onclick="togC(this,'sym','哺乳・摂食良好')">哺乳・摂食良好</button>
+        <button class="opt" onclick="togC(this,'sym','排泄問題なし')">排泄問題なし</button>
+      </div>
+      <textarea class="card-note" id="note-c-sym" placeholder="症状の詳細・経過…"></textarea>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="showScreen('top')">戻る</button><button class="btn-n pink" onclick="goC(0,1)">次へ</button></div>
+  </div>
+
+  <div class="step" id="c1">
+    <div class="step-icon si-pink">ステップ 2 — ケア・指導</div>
+    <div class="card">
+      <div class="q">実施したケア・処置</div><div class="q-sub">複数選択可</div>
+      <div class="opts">
+        <button class="opt" onclick="togC(this,'care','吸引処置')">吸引</button>
+        <button class="opt" onclick="togC(this,'care','吸入療法')">吸入療法</button>
+        <button class="opt" onclick="togC(this,'care','服薬確認・管理')">服薬確認</button>
+        <button class="opt" onclick="togC(this,'care','体温管理・クーリング指導')">体温管理</button>
+        <button class="opt" onclick="togC(this,'care','哺育指導')">哺育指導</button>
+        <button class="opt" onclick="togC(this,'care','リハビリ・発達支援')">発達支援</button>
+        <button class="opt" onclick="togC(this,'care','家族への観察指導を実施')">家族指導</button>
+      </div>
+      <textarea class="card-note" id="note-c-care" placeholder="ケアの詳細・反応など…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">補足・気になったこと</div>
+      <textarea id="cdetail" placeholder="例：昨夜から熱が続いているとのこと。解熱後の経過を確認した。"></textarea>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="goC(1,0)">戻る</button><button class="btn-n pink" onclick="goC(1,2)">次へ</button></div>
+  </div>
+
+  <div class="step" id="c2">
+    <div class="step-icon si-pink">ステップ 3 — 次回訪問</div>
+    <div class="card"><div class="q">次回の訪問予定</div><div class="q-sub">複数選択可</div><div class="opts" id="nv-child"></div></div>
+    <div class="card">
+      <div class="q">次回の主な目的</div><div class="q-sub">複数選択可</div>
+      <div class="opts">
+        <button class="opt" onclick="togC(this,'np','経過観察のため')">経過観察</button>
+        <button class="opt" onclick="togC(this,'np','症状評価のため')">症状評価</button>
+        <button class="opt" onclick="togC(this,'np','発達支援のため')">発達支援</button>
+        <button class="opt" onclick="togC(this,'np','家族支援のため')">家族支援</button>
+      </div>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="goC(2,1)">戻る</button><button class="btn-n pink" onclick="buildChild()">記録を生成する</button></div>
+  </div>
+</div>
+
+<!-- ========== 医療 ========== -->
+<div class="screen" id="sc-medical">
+  <div class="progress-wrap"><div class="progress-bar" id="pb-medical"></div><div class="progress-label" id="pl-medical">1 / 3</div></div>
+
+  <div class="step active" id="med0">
+    <div class="step-icon si-green">ステップ 1 — 全体状態・バイタル</div>
+    <div class="card">
+      <div class="q">全体的な状態</div>
+      <div class="opts">
+        <button class="opt on-green" onclick="selMed(this,'overall','著変なし、安定している')">安定</button>
+        <button class="opt" onclick="selMed(this,'overall','ほぼ安定しているが経過観察が必要')">ほぼ安定</button>
+        <button class="opt on-warn" onclick="selMed(this,'overall','やや不安定な状態であり注意が必要')">やや不安定</button>
+        <button class="opt on-warn" onclick="selMed(this,'overall','不安定であり対応が必要')">不安定</button>
+      </div>
+      <textarea class="card-note" id="note-med-overall" placeholder="補足を入力…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">バイタルサイン</div>
+      <div class="opts">
+        <button class="opt on-green" onclick="selMed(this,'vital','異常なし');toggleEl('medvd',false)">異常なし</button>
+        <button class="opt" onclick="selMed(this,'vital','要確認');toggleEl('medvd',true)">数値を入力</button>
+      </div>
+      <div class="vgrid" id="medvd" style="display:none;">
+        <div class="vi"><label>体温(℃)</label><input type="number" id="medvt" placeholder="36.5" step="0.1"></div>
+        <div class="vi"><label>血圧(高/低)</label><input type="text" id="medvbp" placeholder="120/80"></div>
+        <div class="vi"><label>脈拍(回/分)</label><input type="number" id="medvp" placeholder="72"></div>
+        <div class="vi"><label>SpO2(%)</label><input type="number" id="medvsp" placeholder="98"></div>
+      </div>
+      <textarea class="card-note" id="note-med-vital" placeholder="バイタルの補足…"></textarea>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="showScreen('top')">戻る</button><button class="btn-n green" onclick="goMed(0,1)">次へ</button></div>
+  </div>
+
+  <div class="step" id="med1">
+    <div class="step-icon si-green">ステップ 2 — 医療処置・管理</div>
+    <div class="card">
+      <div class="q">実施した医療処置</div><div class="q-sub">複数選択可</div>
+      <div class="opts">
+        <button class="opt" onclick="togMed(this,'treat','点滴管理・交換')">点滴管理</button>
+        <button class="opt" onclick="togMed(this,'treat','中心静脈カテーテル管理')">CV管理</button>
+        <button class="opt" onclick="togMed(this,'treat','胃瘻・経管栄養管理')">胃瘻・経管</button>
+        <button class="opt" onclick="togMed(this,'treat','気管切開部ケア')">気切ケア</button>
+        <button class="opt" onclick="togMed(this,'treat','人工呼吸器管理')">人工呼吸器</button>
+        <button class="opt" onclick="togMed(this,'treat','在宅酸素療法管理')">HOT管理</button>
+        <button class="opt" onclick="togMed(this,'treat','尿道カテーテル管理')">尿カテ管理</button>
+        <button class="opt" onclick="togMed(this,'treat','服薬管理・確認')">服薬管理</button>
+        <button class="opt" onclick="togMed(this,'treat','採血・検査')">採血・検査</button>
+        <button class="opt" onclick="togMed(this,'treat','インスリン投与')">インスリン</button>
+      </div>
+      <textarea class="card-note" id="note-med-treat" placeholder="処置の詳細…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">使用薬剤・材料・補足</div>
+      <textarea id="meddetail" placeholder="例：ソリタT3 500ml 点滴交換、刺入部に発赤なし"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">医療機器の状態</div>
+      <div class="opts">
+        <button class="opt on-green" onclick="selMed(this,'device','機器類に異常なし、正常作動を確認')">異常なし</button>
+        <button class="opt on-warn" onclick="selMed(this,'device','機器類に要確認の点あり')">要確認あり</button>
+        <button class="opt" onclick="selMed(this,'device','')">機器なし</button>
+      </div>
+      <textarea class="card-note" id="note-med-device" placeholder="機器の詳細・設定値など…"></textarea>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="goMed(1,0)">戻る</button><button class="btn-n green" onclick="goMed(1,2)">次へ</button></div>
+  </div>
+
+  <div class="step" id="med2">
+    <div class="step-icon si-green">ステップ 3 — 次回訪問</div>
+    <div class="card"><div class="q">次回の訪問予定</div><div class="q-sub">複数選択可</div><div class="opts" id="nv-medical"></div></div>
+    <div class="card">
+      <div class="q">次回の主な目的</div><div class="q-sub">複数選択可</div>
+      <div class="opts">
+        <button class="opt" onclick="togMed(this,'np','同処置継続のため')">同処置継続</button>
+        <button class="opt" onclick="togMed(this,'np','経過観察のため')">経過観察</button>
+        <button class="opt" onclick="togMed(this,'np','機器点検のため')">機器点検</button>
+        <button class="opt" onclick="togMed(this,'np','状態評価のため')">状態評価</button>
+      </div>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="goMed(2,1)">戻る</button><button class="btn-n green" onclick="buildMedical()">記録を生成する</button></div>
+  </div>
+</div>
+
+<!-- ========== 精神科 ========== -->
+<div class="screen" id="sc-psych">
+  <div class="progress-wrap"><div class="progress-bar" id="pb-psych"></div><div class="progress-label" id="pl-psych">1 / 4</div></div>
+
+  <div class="step active" id="p0">
+    <div class="step-icon si-purple">ステップ 1 — 気分・睡眠・生活</div>
+    <div class="card">
+      <div class="q">今日の気分・精神状態</div>
+      <div class="opts">
+        <button class="opt on-purple" onclick="selP(this,'mood','気分は安定しており落ち着いた状態')">安定</button>
+        <button class="opt" onclick="selP(this,'mood','やや気分の波はあるが大きな問題なし')">やや波あり</button>
+        <button class="opt on-warn" onclick="selP(this,'mood','気分の落ち込みや不安が強い')">落ち込み・不安強い</button>
+        <button class="opt on-warn" onclick="selP(this,'mood','躁状態・興奮傾向がみられる')">躁・興奮傾向</button>
+      </div>
+      <textarea class="card-note" id="note-p-mood" placeholder="本人の言葉・表情・様子など…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">睡眠状況</div>
+      <div class="opts">
+        <button class="opt on-purple" onclick="selP(this,'sleep','睡眠は十分に確保されている')">良好</button>
+        <button class="opt" onclick="selP(this,'sleep','入眠困難や中途覚醒あり、睡眠不足傾向')">入眠困難・覚醒あり</button>
+        <button class="opt on-warn" onclick="selP(this,'sleep','ほとんど眠れていないとのこと')">ほぼ眠れず</button>
+        <button class="opt" onclick="selP(this,'sleep','過眠傾向がみられる')">過眠傾向</button>
+      </div>
+      <textarea class="card-note" id="note-p-sleep" placeholder="睡眠時間・服薬状況との関連など…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">外出・活動状況</div>
+      <div class="opts">
+        <button class="opt on-purple" onclick="selP(this,'activity','定期的に外出できており社会参加を維持')">外出・参加できている</button>
+        <button class="opt" onclick="selP(this,'activity','外出はほとんどできていないが室内で過ごせている')">室内で過ごせている</button>
+        <button class="opt on-warn" onclick="selP(this,'activity','引きこもり傾向があり外出・活動が困難な状態')">引きこもり傾向</button>
+      </div>
+      <textarea class="card-note" id="note-p-activity" placeholder="具体的な活動内容・目標など…"></textarea>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="showScreen('top')">戻る</button><button class="btn-n purple" onclick="goP(0,1)">次へ</button></div>
+  </div>
+
+  <div class="step" id="p1">
+    <div class="step-icon si-purple">ステップ 2 — 服薬・セルフケア</div>
+    <div class="card">
+      <div class="q">服薬状況</div>
+      <div class="opts">
+        <button class="opt on-purple" onclick="selP(this,'med','指示通り服薬できている')">指示通り服薬</button>
+        <button class="opt on-warn" onclick="selP(this,'med','服薬の飲み忘れ・自己中断がみられる')">飲み忘れ・中断あり</button>
+        <button class="opt" onclick="selP(this,'med','服薬管理を本人・家族が行っている')">本人・家族管理</button>
+        <button class="opt" onclick="selP(this,'med','')">確認せず</button>
+      </div>
+      <textarea class="card-note" id="note-p-med" placeholder="薬剤名・用量・副作用など…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">セルフケア状況</div>
+      <div class="opts">
+        <button class="opt on-purple" onclick="selP(this,'selfcare','食事・清潔・整容は概ね自立して行えている')">概ね自立</button>
+        <button class="opt" onclick="selP(this,'selfcare','セルフケアに支援が一部必要な状態')">一部支援が必要</button>
+        <button class="opt on-warn" onclick="selP(this,'selfcare','セルフケアがほとんどできておらず支援が必要')">ほとんどできていない</button>
+      </div>
+      <textarea class="card-note" id="note-p-selfcare" placeholder="食事・清潔・整容の詳細…"></textarea>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="goP(1,0)">戻る</button><button class="btn-n purple" onclick="goP(1,2)">次へ</button></div>
+  </div>
+
+  <div class="step" id="p2">
+    <div class="step-icon si-purple">ステップ 3 — 安全確認</div>
+    <div class="card">
+      <div class="q">希死念慮・自傷の有無</div><div class="q-sub">必ず確認してください</div>
+      <div class="opts">
+        <button class="opt on-purple" onclick="selP(this,'suicidal','希死念慮・自傷の訴えなし、安全を確認した')">なし・安全確認済</button>
+        <button class="opt on-warn" onclick="selP(this,'suicidal','希死念慮の訴えあり、引き続き注意が必要')">希死念慮あり</button>
+        <button class="opt on-warn" onclick="selP(this,'suicidal','希死念慮が強く緊急対応を要する')">強い希死念慮・緊急</button>
+      </div>
+      <textarea class="card-note" id="note-p-suicidal" placeholder="具体的な発言・状況など…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">家族・支援者との関係</div>
+      <div class="opts">
+        <button class="opt on-purple" onclick="selP(this,'relation','家族・支援者との関係は安定している')">安定</button>
+        <button class="opt on-warn" onclick="selP(this,'relation','家族・支援者との関係に緊張・葛藤がみられる')">緊張・葛藤あり</button>
+        <button class="opt" onclick="selP(this,'relation','家族・支援者との接触がほとんどない')">接触ほとんどなし</button>
+        <button class="opt" onclick="selP(this,'relation','')">確認せず</button>
+      </div>
+      <textarea class="card-note" id="note-p-relation" placeholder="家族・支援者の様子など…"></textarea>
+    </div>
+    <div class="card"><div class="q">補足・本人の言葉</div><textarea id="pobsex" placeholder="例：「少し楽になってきた」との発言あり。今後の目標について話し合った。"></textarea></div>
+    <div class="navs"><button class="btn-b" onclick="goP(2,1)">戻る</button><button class="btn-n purple" onclick="goP(2,3)">次へ</button></div>
+  </div>
+
+  <div class="step" id="p3">
+    <div class="step-icon si-purple">ステップ 4 — 次回訪問</div>
+    <div class="card"><div class="q">次回の訪問予定</div><div class="q-sub">複数選択可</div><div class="opts" id="nv-psych"></div></div>
+    <div class="card">
+      <div class="q">次回の主な目的</div><div class="q-sub">複数選択可</div>
+      <div class="opts">
+        <button class="opt" onclick="togP(this,'np','服薬確認・状態評価のため')">服薬・状態評価</button>
+        <button class="opt" onclick="togP(this,'np','精神状態の継続観察のため')">継続観察</button>
+        <button class="opt" onclick="togP(this,'np','生活支援・社会参加促進のため')">生活支援</button>
+        <button class="opt" onclick="togP(this,'np','安全確認のため')">安全確認</button>
+      </div>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="goP(3,2)">戻る</button><button class="btn-n purple" onclick="buildPsych()">記録を生成する</button></div>
+  </div>
+</div>
+
+<!-- ========== 結果 ========== -->
+<div class="screen" id="sc-result">
+  <div class="step-icon si-orange" id="result-label" style="margin-bottom:0.85rem;">生成完了</div>
+  <div id="prev-compare" style="display:none;" class="prev-banner">
+    <div class="prev-banner-label">📅 前回との比較</div>
+    <div class="prev-banner-text" id="prev-compare-txt"></div>
+  </div>
+  <div class="result-card"><div class="rl">観察記録（カイポケ貼り付け用）</div><div class="rt" id="rt"></div></div>
+  <div class="result-card" id="rt-bi-card" style="display:none;"><div class="rl">【別添】バーセルインデックス評価表</div><div class="rt" id="rt-bi" style="font-family:monospace;font-size:12px;"></div></div>
+  <div class="copied-msg" id="cmsg"></div>
+  <button class="cbtn" onclick="cp()">記録をコピー</button>
+  <button class="cbtn" id="cbtn-bi" onclick="cpBi()" style="display:none;border-color:#009688;color:#00695C;">BI別添をコピー</button>
+  <button class="rbtn" onclick="saveAndRestart()">保存して次の訪問へ</button>
+  <button class="rbtn" onclick="showScreen('top')">保存せずトップへ</button>
+</div>
+
+<!-- ========== 記録一覧 ========== -->
+<div class="screen" id="sc-hist">
+  <div class="hist-header"><h2>過去の記録</h2></div>
+  <div class="hist-filter">
+    <button class="filt-btn on" id="fb-all" onclick="filterRec('all')">すべて</button>
+    <button class="filt-btn" id="fb-mother" onclick="filterRec('mother')">母子</button>
+    <button class="filt-btn" id="fb-child" onclick="filterRec('child')">小児</button>
+    <button class="filt-btn" id="fb-elder" onclick="filterRec('elder')">介護</button>
+    <button class="filt-btn" id="fb-medical" onclick="filterRec('medical')">医療</button>
+    <button class="filt-btn" id="fb-psych" onclick="filterRec('psych')">精神科</button>
+    <button class="filt-btn" id="fb-rehab" onclick="filterRec('rehab')">リハ</button>
+  </div>
+  <div id="rec-list"></div>
+</div>
+
+<!-- ========== 記録詳細 ========== -->
+<div class="screen" id="sc-detail">
+  <div class="detail-back" onclick="showHistScreen()">← 記録一覧に戻る</div>
+  <div id="detail-content"></div>
+  <button class="cbtn" onclick="cpDetail()">コピーする</button>
+  <button class="rbtn" onclick="delRecord()">この記録を削除</button>
+</div>
+
+<!-- ========== 月次まとめ ========== -->
+<div class="screen" id="sc-month">
+  <div class="hist-header"><h2>月次まとめ</h2></div>
+  <div class="month-picker"><select id="month-sel" onchange="renderMonth()"></select></div>
+  <div id="month-content"></div>
+  <div class="export-row">
+    <button class="exp-btn" onclick="exportCSV()">CSV出力</button>
+    <button class="exp-btn" onclick="showReport()">報告書作成</button>
+    <button class="exp-btn" onclick="exportPrint()">印刷・PDF</button>
+  </div>
+</div>
+
+<!-- ========== 報告書 ========== -->
+<div class="screen" id="sc-report">
+  <div class="detail-back" onclick="showScreen('month')">← 月次まとめに戻る</div>
+  <div class="report-meta" id="report-meta"></div>
+  <div id="report-content"></div>
+  <div class="copied-msg" id="rcmsg"></div>
+  <button class="cbtn" onclick="cpReport()">全文コピー</button>
+</div>
+
+
+<!-- ========== EPDS スクリーニング ========== -->
+<div class="screen" id="sc-epds">
+  <div class="epds-tab">
+    <button class="epds-tab-btn on" id="epds-tab-input" onclick="switchEpdsTab('input')">📝 入力</button>
+    <button class="epds-tab-btn" id="epds-tab-hist" onclick="switchEpdsTab('hist')">📊 履歴・推移</button>
+  </div>
+
+  <!-- 入力タブ -->
+  <div id="epds-input-area">
+    <div class="epds-header">
+      <h3>🌸 エジンバラ産後うつ病質問票（EPDS）</h3>
+      <p>産後のお母さんがどのようにお感じになっているかを理解するためのものです。<br>今日だけでなく、過去7日間のお気持ちを選んでください。</p>
+    </div>
+
+    <div class="card">
+      <div class="q">対象者</div>
+      <div class="patient-wrap">
+        <input type="text" class="patient-input" id="epds-patient" placeholder="氏名を入力" oninput="onEpdsPatientInput()" onkeydown="onEpdsKeydown(event)" autocomplete="off">
+        <div class="suggest-list" id="epds-suggest"></div>
+      </div>
+      <input type="date" class="date-input" id="epds-date">
+    </div>
+
+    <!-- Q1〜Q10 -->
+    <div id="epds-questions"></div>
+
+    <div class="navs">
+      <button class="btn-b" onclick="showScreen('top')">戻る</button>
+      <button class="btn-n orange" onclick="calcEpds()">判定する</button>
+    </div>
+  </div>
+
+  <!-- 結果タブ（判定後） -->
+  <div id="epds-result-area" style="display:none;">
+    <div class="epds-result-wrap">
+      <div class="epds-score-big">
+        <div class="epds-score-num" id="epds-score-num">—</div>
+        <div class="epds-score-unit">点 / 30点満点</div>
+      </div>
+      <div class="epds-judge" id="epds-judge-label"></div>
+      <div style="font-size:12px;color:#555;line-height:1.7;margin-top:8px;" id="epds-judge-msg"></div>
+    </div>
+
+    <div class="epds-result-wrap">
+      <div class="rl">各項目のスコア</div>
+      <div class="epds-detail" id="epds-detail"></div>
+    </div>
+
+    <div class="epds-result-wrap">
+      <div class="rl">記録テキスト（カイポケ貼り付け用）</div>
+      <div class="rt" id="epds-record-text"></div>
+    </div>
+
+    <div class="copied-msg" id="epds-cmsg"></div>
+    <button class="cbtn" onclick="cpEpds()">コピーする</button>
+    <button class="rbtn" onclick="saveEpdsAndReset()">保存して次へ</button>
+    <button class="rbtn" onclick="document.getElementById('epds-result-area').style.display='none';document.getElementById('epds-input-area').style.display='block';">やり直す</button>
+  </div>
+
+  <!-- 履歴タブ -->
+  <div id="epds-hist-area" style="display:none;">
+    <div class="card">
+      <div class="q">対象者で絞り込む</div>
+      <div class="patient-wrap">
+        <input type="text" class="patient-input" id="epds-hist-filter" placeholder="氏名で絞り込み" oninput="renderEpdsHist()" style="font-size:13px;">
+      </div>
+    </div>
+    <div id="epds-hist-list"></div>
+  </div>
+</div>
+
+<!-- ========== 患者マスタ一覧 ========== -->
+<div class="screen" id="sc-patient-list">
+  <div class="hist-header">
+    <h2>患者マスタ</h2>
+    <button class="save-btn" style="width:auto;padding:7px 14px;font-size:13px;" onclick="showPatientEditScreen(null)">＋ 新規登録</button>
+  </div>
+  <div id="patient-list-content"></div>
+</div>
+
+<!-- ========== 患者マスタ編集 ========== -->
+<div class="screen" id="sc-patient-edit">
+  <div class="detail-back" onclick="showPatientListScreen()">← 患者一覧に戻る</div>
+  <div class="card">
+    <div class="plan-section-title">基本情報</div>
+    <div class="form-row">
+      <div class="fl"><label>氏名（漢字）</label><input type="text" id="pt-name" placeholder="藤元 英雄"></div>
+      <div class="fl"><label>フリガナ</label><input type="text" id="pt-kana" placeholder="フジモト ヒデオ"></div>
+    </div>
+    <div class="form-row">
+      <div class="fl"><label>生年月日</label><input type="date" id="pt-dob"></div>
+      <div class="fl"><label>性別</label>
+        <select id="pt-gender"><option value="男性">男性</option><option value="女性">女性</option></select>
+      </div>
+    </div>
+    <div class="form-row full">
+      <div class="fl"><label>住所</label><input type="text" id="pt-addr" placeholder="宮崎県東諸県郡綾町入野1963番地"></div>
+    </div>
+    <div class="form-row">
+      <div class="fl"><label>電話番号</label><input type="tel" id="pt-tel" placeholder="0985-77-0218"></div>
+      <div class="fl"><label>要介護度</label>
+        <select id="pt-care">
+          <option value="">未設定</option>
+          <option value="要支援1">要支援1</option><option value="要支援2">要支援2</option>
+          <option value="要介護1">要介護1</option><option value="要介護2">要介護2</option>
+          <option value="要介護3">要介護3</option><option value="要介護4">要介護4</option>
+          <option value="要介護5">要介護5</option><option value="医療">医療保険</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="plan-section-title">病名・医療情報</div>
+    <div class="form-row full">
+      <div class="fl"><label>主病名</label><input type="text" id="pt-disease" placeholder="胆管炎、うっ血性心不全"></div>
+    </div>
+    <div class="form-row">
+      <div class="fl"><label>主治医名</label><input type="text" id="pt-doctor" placeholder="〇〇 先生"></div>
+      <div class="fl"><label>診療科</label><input type="text" id="pt-dept" placeholder="内科"></div>
+    </div>
+    <div class="form-row full">
+      <div class="fl"><label>医療機関名</label><input type="text" id="pt-hospital" placeholder="宮崎生協病院"></div>
+    </div>
+    <div class="form-row full">
+      <div class="fl"><label>アレルギー</label><input type="text" id="pt-allergy" placeholder="なし"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="plan-section-title">居宅・家族情報</div>
+    <div class="form-row full">
+      <div class="fl"><label>居宅介護支援事業所</label><input type="text" id="pt-cm-office" placeholder="ケアプランぬくもり"></div>
+    </div>
+    <div class="form-row">
+      <div class="fl"><label>ケアマネジャー名</label><input type="text" id="pt-cm" placeholder="古賀 幸恵"></div>
+      <div class="fl"><label>CM連絡先</label><input type="tel" id="pt-cm-tel" placeholder="0985-37-0333"></div>
+    </div>
+    <div class="form-row">
+      <div class="fl"><label>家族・緊急連絡先</label><input type="text" id="pt-family" placeholder="藤元 悠紀子（妻）"></div>
+      <div class="fl"><label>家族連絡先</label><input type="tel" id="pt-family-tel" placeholder="0985-77-0218"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="plan-section-title">ADL・特記事項</div>
+    <div class="form-row full">
+      <div class="fl"><label>ADL状況</label>
+        <textarea id="pt-adl" placeholder="移動：屋内歩行器、屋外車椅子&#10;排泄：ポータブルトイレ使用、時折尿失禁&#10;入浴：一部介助"></textarea>
+      </div>
+    </div>
+    <div class="form-row full">
+      <div class="fl"><label>看護上の特記事項・留意点</label>
+        <textarea id="pt-notes" placeholder="転倒リスク高い。心不全・胆管炎の再燃リスクあり。体重変化に注意。"></textarea>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="fl"><label>担当看護師①</label><input type="text" id="pt-nurse1" placeholder="武田 夕貴"></div>
+      <div class="fl"><label>職種</label><input type="text" id="pt-nurse1-role" placeholder="看護師"></div>
+    </div>
+    <div class="form-row">
+      <div class="fl"><label>担当看護師②</label><input type="text" id="pt-nurse2" placeholder=""></div>
+      <div class="fl"><label>職種</label><input type="text" id="pt-nurse2-role" placeholder=""></div>
+    </div>
+  </div>
+  <button class="save-btn" onclick="savePatientMaster()">保存する</button>
+  <button class="del-btn" id="pt-del-btn" onclick="deletePatientMaster()" style="display:none;">この患者を削除</button>
+</div>
+
+<!-- ========== リハビリ ========== -->
+<div class="screen" id="sc-rehab">
+  <div class="progress-wrap"><div class="progress-bar" id="pb-rehab"></div><div class="progress-label" id="pl-rehab">1 / 4</div></div>
+
+  <div class="step active" id="r0">
+    <div class="step-icon si-teal">ステップ 1 — 担当PT・全体状態・バイタル</div>
+    <div class="card">
+      <div class="q">担当理学療法士</div>
+      <div class="opts">
+        <button class="opt" onclick="selR(this,'pt','黒木PT')">黒木PT</button>
+        <button class="opt" onclick="selR(this,'pt','有馬PT')">有馬PT</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="q">全体的な状態</div>
+      <div class="opts">
+        <button class="opt on-teal" onclick="selR(this,'overall','著変なし、安定している')">安定</button>
+        <button class="opt" onclick="selR(this,'overall','ほぼ安定しているが経過観察が必要')">ほぼ安定</button>
+        <button class="opt on-warn" onclick="selR(this,'overall','やや不安定な状態であり注意が必要')">やや不安定</button>
+        <button class="opt on-warn" onclick="selR(this,'overall','不安定であり継続的な観察が必要')">不安定</button>
+      </div>
+      <textarea class="card-note" id="note-r-overall" placeholder="補足を入力…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">バイタルサイン</div>
+      <div class="opts">
+        <button class="opt on-teal" onclick="selR(this,'vital','異常なし');toggleEl('rvd',false)">異常なし</button>
+        <button class="opt" onclick="selR(this,'vital','要確認');toggleEl('rvd',true)">数値を入力</button>
+      </div>
+      <div class="vgrid" id="rvd" style="display:none;">
+        <div class="vi"><label>体温(℃)</label><input type="number" id="rvt" placeholder="36.5" step="0.1"></div>
+        <div class="vi"><label>血圧(高/低)</label><input type="text" id="rvbp" placeholder="120/80"></div>
+        <div class="vi"><label>脈拍(回/分)</label><input type="number" id="rvp" placeholder="72"></div>
+        <div class="vi"><label>SpO2(%)</label><input type="number" id="rvsp" placeholder="98"></div>
+      </div>
+      <textarea class="card-note" id="note-r-vital" placeholder="バイタルの補足…"></textarea>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="showScreen('top')">戻る</button><button class="btn-n teal" onclick="goR(0,1)">次へ</button></div>
+  </div>
+
+  <div class="step" id="r1">
+    <div class="step-icon si-teal">ステップ 2 — バーセルインデックス評価（10項目）</div>
+    <div id="bi-items-area"></div>
+    <div class="bi-score-panel" id="bi-score-panel">
+      <div>
+        <div class="bi-total-num" id="bi-total">—</div>
+        <div class="bi-total-unit">点 / 100点満点</div>
+      </div>
+      <div class="bi-judge-txt" id="bi-judge">項目を選択してください</div>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="goR(1,0)">戻る</button><button class="btn-n teal" onclick="goR(1,2)">次へ</button></div>
+  </div>
+
+  <div class="step" id="r2">
+    <div class="step-icon si-teal">ステップ 3 — リハビリ実施内容・目標</div>
+    <div class="card">
+      <div class="q">実施したリハビリ内容</div><div class="q-sub">複数選択可</div>
+      <div class="opts">
+        <button class="opt" onclick="togR(this,'rehab','関節可動域訓練（ROM訓練）')">ROM訓練</button>
+        <button class="opt" onclick="togR(this,'rehab','筋力強化訓練')">筋力強化</button>
+        <button class="opt" onclick="togR(this,'rehab','起立・立位訓練')">起立・立位訓練</button>
+        <button class="opt" onclick="togR(this,'rehab','歩行訓練')">歩行訓練</button>
+        <button class="opt" onclick="togR(this,'rehab','バランス訓練')">バランス訓練</button>
+        <button class="opt" onclick="togR(this,'rehab','移乗訓練')">移乗訓練</button>
+        <button class="opt" onclick="togR(this,'rehab','階段昇降訓練')">階段昇降</button>
+        <button class="opt" onclick="togR(this,'rehab','ADL訓練（更衣・食事・排泄）')">ADL訓練</button>
+        <button class="opt" onclick="togR(this,'rehab','呼吸リハビリテーション')">呼吸リハ</button>
+        <button class="opt" onclick="togR(this,'rehab','マッサージ・ストレッチ')">マッサージ</button>
+        <button class="opt" onclick="togR(this,'rehab','温熱療法')">温熱療法</button>
+        <button class="opt" onclick="togR(this,'rehab','自主訓練の指導・確認')">自主訓練指導</button>
+      </div>
+      <textarea class="card-note" id="note-r-rehab" placeholder="リハビリの詳細・反応・効果など…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">リハビリ目標・方針</div>
+      <div class="opts">
+        <button class="opt" onclick="selR(this,'goal','現状のADLを維持しながら在宅生活の継続を目指す')">ADL維持</button>
+        <button class="opt" onclick="selR(this,'goal','歩行能力の向上を目指し、外出・社会参加を目標とする')">歩行向上</button>
+        <button class="opt" onclick="selR(this,'goal','転倒予防・安全な移動能力の確保を優先する')">転倒予防</button>
+        <button class="opt" onclick="selR(this,'goal','廃用症候群予防・機能低下防止を目的とする')">廃用予防</button>
+        <button class="opt" onclick="selR(this,'goal','術後・疾患急性期後の機能回復を図る')">機能回復</button>
+      </div>
+      <textarea class="card-note" id="note-r-goal" placeholder="具体的な目標・患者の希望など…"></textarea>
+    </div>
+    <div class="card">
+      <div class="q">補足・反応・特記事項</div>
+      <textarea id="rdetail" placeholder="例：本日は歩行距離が先週より10m延長。疼痛の訴えなく積極的に取り組む様子あり。"></textarea>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="goR(2,1)">戻る</button><button class="btn-n teal" onclick="goR(2,3)">次へ</button></div>
+  </div>
+
+  <div class="step" id="r3">
+    <div class="step-icon si-teal">ステップ 4 — 次回訪問</div>
+    <div class="card"><div class="q">次回の訪問予定</div><div class="q-sub">複数選択可</div><div class="opts" id="nv-rehab"></div></div>
+    <div class="card">
+      <div class="q">次回の主な目的</div><div class="q-sub">複数選択可</div>
+      <div class="opts">
+        <button class="opt" onclick="togR(this,'np','同リハビリプログラム継続のため')">同プログラム継続</button>
+        <button class="opt" onclick="togR(this,'np','機能評価・目標の見直しのため')">評価・見直し</button>
+        <button class="opt" onclick="togR(this,'np','歩行・ADL向上のため')">歩行・ADL向上</button>
+        <button class="opt" onclick="togR(this,'np','転倒予防・安全確認のため')">転倒予防</button>
+        <button class="opt" onclick="togR(this,'np','自主訓練の確認・調整のため')">自主訓練確認</button>
+      </div>
+    </div>
+    <div class="navs"><button class="btn-b" onclick="goR(3,2)">戻る</button><button class="btn-n teal" onclick="buildRehab()">記録を生成する</button></div>
+  </div>
+</div>
+
+<!-- ========== 計画書 ========== -->
+<div class="screen" id="sc-plan">
+  <div class="hist-header"><h2>訪問看護計画書</h2></div>
+
+  <!-- 患者・月選択 -->
+  <div class="card">
+    <div class="q">患者を選択</div>
+    <select class="plan-patient-sel" id="plan-patient-sel"></select>
+    <div class="q" style="margin-top:8px;">計画月</div>
+    <select class="plan-month-sel" id="plan-month-sel"></select>
+    <button class="gen-btn" onclick="generatePlan()">計画書を生成する</button>
+  </div>
+
+  <!-- 計画書入力・確認エリア（生成後に表示） -->
+  <div id="plan-edit-area" style="display:none;">
+
+    <div class="plan-section">
+      <div class="plan-section-title">療養上の課題・支援内容</div>
+      <div id="plan-issues-area"></div>
+      <button onclick="addPlanIssue()" style="padding:6px 14px;border-radius:8px;border:1px dashed #E8873A;background:#fff;color:#c96a1a;font-size:12px;cursor:pointer;margin-top:4px;">＋ 課題を追加</button>
+    </div>
+
+    <div class="plan-section">
+      <div class="plan-section-title">衛生材料の情報</div>
+      <div class="plan-field">
+        <label>処置の内容</label>
+        <textarea id="plan-material-treat" placeholder="例：右下肢皮膚割創処置" rows="2"></textarea>
+      </div>
+      <div class="plan-field">
+        <label>衛生材料（種類・サイズ）</label>
+        <textarea id="plan-material-item" placeholder="例：ビジダーム（創傷被覆材）" rows="2"></textarea>
+      </div>
+      <div class="plan-field">
+        <label>必要量</label>
+        <textarea id="plan-material-qty" placeholder="例：適量（創部の大きさに応じて使用）" rows="1"></textarea>
+      </div>
+    </div>
+
+    <div class="plan-section">
+      <div class="plan-section-title">備考</div>
+      <div class="plan-field">
+        <textarea id="plan-備考" rows="4" placeholder="特記事項・申し送りなど"></textarea>
+      </div>
+    </div>
+
+    <div class="plan-section">
+      <div class="plan-section-title">宛先・作成者</div>
+      <div class="plan-field">
+        <label>宛先</label>
+        <div class="plan-opts" id="plan-dest-opts">
+          <button class="plan-opt on" onclick="togPlanOpt(this,'dest','主治医')">主治医</button>
+          <button class="plan-opt" onclick="togPlanOpt(this,'dest','ケアマネ')">ケアマネ</button>
+          <button class="plan-opt" onclick="togPlanOpt(this,'dest','利用者')">利用者</button>
+          <button class="plan-opt" onclick="togPlanOpt(this,'dest','署名')">署名欄</button>
+          <button class="plan-opt" onclick="togPlanOpt(this,'dest','事業所')">事業所</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="gen-btn" onclick="buildPlanText()">計画書テキストを出力する</button>
+  </div>
+
+  <!-- 出力結果 -->
+  <div id="plan-result-area" style="display:none;">
+    <div class="plan-result">
+      <div class="rl">訪問看護計画書（カイポケ貼り付け用）</div>
+      <div class="plan-result-text" id="plan-result-text"></div>
+    </div>
+    <div class="copied-msg" id="plan-cmsg"></div>
+    <button class="cbtn" onclick="cpPlan()">コピーする</button>
+    <button class="rbtn" onclick="document.getElementById('plan-result-area').style.display='none';document.getElementById('plan-edit-area').style.display='block';">編集に戻る</button>
+  </div>
+</div>
+
+
+<!-- ========== 経営管理 ========== -->
+<div class="screen" id="sc-keiei">
+  <div class="keiei-header">
+    <h3>💼 経営管理</h3>
+    <p>訪問看護ステーション 翼 — 2026年4月期（第3期）</p>
+    <p>2026年4月 〜 2027年3月</p>
+  </div>
+
+  <div class="keiei-tab">
+    <button class="keiei-tab-btn on" id="keiei-tab-input" onclick="switchKeieiTab('input')">仕訳入力</button>
+    <button class="keiei-tab-btn" id="keiei-tab-list" onclick="switchKeieiTab('list')">仕訳帳</button>
+    <button class="keiei-tab-btn" id="keiei-tab-pl" onclick="switchKeieiTab('pl')">月次損益</button>
+  </div>
+
+  <!-- 仕訳入力エリア -->
+  <div id="keiei-area-input">
+    <div class="card">
+      <div class="q">仕訳入力</div>
+      <div class="keiei-field">
+        <label class="keiei-label">日付</label>
+        <input type="date" class="keiei-input" id="jnl-date">
+      </div>
+      <div class="keiei-field">
+        <label class="keiei-label">借方科目　（費用の発生 / 資産の増加）</label>
+        <select class="keiei-sel" id="jnl-debit"></select>
+      </div>
+      <div class="keiei-field">
+        <label class="keiei-label">貸方科目　（収益の発生 / 資産の減少 / 負債の増加）</label>
+        <select class="keiei-sel" id="jnl-credit"></select>
+      </div>
+      <div class="keiei-field">
+        <label class="keiei-label">金額（円）</label>
+        <input type="number" class="keiei-input" id="jnl-amount" placeholder="例: 500000" min="1">
+      </div>
+      <div class="keiei-field">
+        <label class="keiei-label">摘要（任意）</label>
+        <input type="text" class="keiei-input" id="jnl-memo" placeholder="例: 4月分介護報酬入金">
+      </div>
+      <button class="keiei-btn" onclick="saveJournalEntry()">仕訳を保存する</button>
+    </div>
+
+    <div class="hint-card">
+      <div style="font-weight:700;color:#2563EB;margin-bottom:6px;">仕訳の入力例</div>
+      <div>💰 介護報酬入金<br>　借：<b>普通預金</b> ／ 貸：<b>訪問看護療養費（介護保険）</b></div>
+      <div>💰 医療報酬入金<br>　借：<b>普通預金</b> ／ 貸：<b>訪問看護料（医療保険）</b></div>
+      <div>👤 給与支払い<br>　借：<b>給与</b> ／ 貸：<b>普通預金</b></div>
+      <div>🚗 交通費精算<br>　借：<b>交通費・ガソリン代</b> ／ 貸：<b>現金</b></div>
+      <div>🏠 家賃支払い<br>　借：<b>地代家賃</b> ／ 貸：<b>普通預金</b></div>
+    </div>
+  </div>
+
+  <!-- 仕訳帳エリア -->
+  <div id="keiei-area-list" style="display:none;">
+    <select class="keiei-sel" id="jnl-month-sel" onchange="renderJournalList()"></select>
+    <div id="jnl-list-content"></div>
+  </div>
+
+  <!-- 月次損益エリア -->
+  <div id="keiei-area-pl" style="display:none;">
+    <select class="keiei-sel" id="pl-month-sel" onchange="renderPL()"></select>
+    <div id="pl-content"></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ===== 定数 =====
+const STORAGE_KEY = 'tsubasa_v4';
+const PATIENTS_KEY = 'tsubasa_patients_v4';
+const NV_OPTIONS = ['明日','明後日','3日後','4日後','5日後','6日後','1週間後','未定'];
+
+// ===== ストレージ =====
+function loadRecords(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); }catch(e){ return []; } }
+function saveRecords(arr){ localStorage.setItem(STORAGE_KEY,JSON.stringify(arr)); }
+function loadPatients(){ try{ return JSON.parse(localStorage.getItem(PATIENTS_KEY)||'[]'); }catch(e){ return []; } }
+function savePatient(name){
+  if(!name)return;
+  const list=loadPatients();
+  if(!list.includes(name)){ list.push(name); localStorage.setItem(PATIENTS_KEY,JSON.stringify(list)); }
+}
+
+// ===== 画面 =====
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sc-'+id).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='top') hideSuggest();
+}
+
+// ===== TOP初期化 =====
+(function(){
+  const d=new Date();
+  document.getElementById('inp-date').value=d.getFullYear()+'-'+(String(d.getMonth()+1).padStart(2,'0'))+'-'+(String(d.getDate()).padStart(2,'0'));
+})();
+
+// ===== 患者名サジェスト =====
+let suggestIdx=-1;
+function onPatientInput(){
+  const val=document.getElementById('inp-patient').value.trim();
+  checkPrev();
+  const all=loadPatients();
+  const matched=val?all.filter(n=>n.includes(val)):all;
+  renderSuggest(matched);
+}
+function renderSuggest(list){
+  const el=document.getElementById('suggest-list');
+  if(!list.length){ el.style.display='none'; return; }
+  el.innerHTML=list.map((n,i)=>`<div class="suggest-item" data-idx="${i}" onclick="pickSuggest('${n.replace(/'/g,"\\'")}')"> ${n}</div>`).join('');
+  el.style.display='block';
+  suggestIdx=-1;
+}
+function hideSuggest(){ document.getElementById('suggest-list').style.display='none'; suggestIdx=-1; }
+function pickSuggest(name){
+  document.getElementById('inp-patient').value=name;
+  hideSuggest();
+  checkPrev();
+}
+function onPatientKeydown(e){
+  const el=document.getElementById('suggest-list');
+  const items=el.querySelectorAll('.suggest-item');
+  if(!items.length)return;
+  if(e.key==='ArrowDown'){ e.preventDefault(); suggestIdx=Math.min(suggestIdx+1,items.length-1); highlightSuggest(items); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); suggestIdx=Math.max(suggestIdx-1,0); highlightSuggest(items); }
+  else if(e.key==='Enter'&&suggestIdx>=0){ e.preventDefault(); pickSuggest(items[suggestIdx].textContent.trim()); }
+  else if(e.key==='Escape'){ hideSuggest(); }
+}
+function highlightSuggest(items){
+  items.forEach((it,i)=>it.classList.toggle('active',i===suggestIdx));
+  if(suggestIdx>=0) items[suggestIdx].scrollIntoView({block:'nearest'});
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest('.patient-wrap')) hideSuggest();
+});
+
+function checkPrev(){
+  const name=document.getElementById('inp-patient').value.trim();
+  if(!name){ document.getElementById('prev-banner-top').style.display='none'; return; }
+  const recs=loadRecords().filter(r=>r.patient===name).sort((a,b)=>b.date.localeCompare(a.date));
+  if(recs.length>0){
+    const r=recs[0];
+    document.getElementById('prev-banner-txt').textContent=r.date+' ('+domainLabel(r.domain)+'): '+r.text.slice(0,60)+'…';
+    document.getElementById('prev-banner-top').style.display='block';
+  } else {
+    document.getElementById('prev-banner-top').style.display='none';
+  }
+}
+function domainLabel(d){ return {mother:'母子',child:'小児',elder:'介護',medical:'医療',psych:'精神科',rehab:'リハビリ'}[d]||d; }
+
+// ===== 次回訪問ボタン =====
+const nvState={mother:[],child:[],elder:[],medical:[],psych:[],rehab:[]};
+function buildNvButtons(containerId,domain){
+  const el=document.getElementById(containerId);
+  if(!el)return;
+  const cls={mother:'on-orange',child:'on-pink',elder:'on-blue',medical:'on-green',psych:'on-purple',rehab:'on-teal'}[domain];
+  el.innerHTML=NV_OPTIONS.map(v=>`<button class="opt" onclick="togNv(this,'${domain}','${v}')">${v}</button>`).join('');
+}
+function togNv(el,domain,v){
+  const cls={mother:'on-orange',child:'on-pink',elder:'on-blue',medical:'on-green',psych:'on-purple',rehab:'on-teal'}[domain];
+  if([...el.classList].some(c=>c.startsWith('on-'))){
+    el.className='opt'; nvState[domain]=nvState[domain].filter(x=>x!==v);
+  } else {
+    el.classList.add(cls); if(!nvState[domain].includes(v))nvState[domain].push(v);
+  }
+}
+
+// ===== 領域開始 =====
+let currentDomain='';
+function startDomain(domain){
+  const name=document.getElementById('inp-patient').value.trim();
+  if(!name){ alert('患者名を入力してください'); return; }
+  currentDomain=domain;
+  nvState[domain]=[];
+  resetDomainUI(domain);
+  buildNvButtons('nv-'+domain,domain);
+  renderProgressBar(domain);
+  showScreen(domain);
+}
+
+const domainCfg={mother:{steps:4,cls:'orange'},child:{steps:3,cls:'pink'},elder:{steps:6,cls:'blue'},medical:{steps:3,cls:'green'},psych:{steps:4,cls:'purple'},rehab:{steps:4,cls:'teal'}};
+function renderProgressBar(domain){
+  const c=domainCfg[domain];
+  const bar=document.getElementById('pb-'+domain);
+  bar.innerHTML='';
+  for(let i=0;i<c.steps;i++){
+    const d=document.createElement('div');
+    d.className='pd'+(i===0?' active-'+c.cls:'');
+    d.id='pb-'+domain+'-'+i;
+    bar.appendChild(d);
+  }
+  document.getElementById('pl-'+domain).textContent='1 / '+c.steps;
+}
+function updateProgress(domain,step){
+  const c=domainCfg[domain];
+  for(let i=0;i<c.steps;i++){
+    const d=document.getElementById('pb-'+domain+'-'+i);
+    if(!d)continue;
+    if(i<step)d.className='pd done-'+c.cls;
+    else if(i===step)d.className='pd active-'+c.cls;
+    else d.className='pd';
+  }
+  document.getElementById('pl-'+domain).textContent=(step+1)+' / '+c.steps;
+}
+function resetDomainUI(domain){
+  const prefixMap={elder:'e',mother:'m',child:'c',medical:'med',psych:'p',rehab:'r'};
+  const prefix=prefixMap[domain];
+  document.querySelectorAll(`#sc-${domain} .step`).forEach(s=>s.classList.remove('active'));
+  document.getElementById(prefix+'0').classList.add('active');
+  document.querySelectorAll(`#sc-${domain} .opt`).forEach(b=>b.className='opt');
+  document.querySelectorAll(`#sc-${domain} .card-note`).forEach(t=>t.value='');
+  document.querySelectorAll(`#sc-${domain} textarea:not(.card-note)`).forEach(t=>t.value='');
+  document.querySelectorAll(`#sc-${domain} input[type=number], #sc-${domain} input[type=text]`).forEach(i=>i.value='');
+  const vds={elder:'evd',child:'cvd',medical:'medvd',rehab:'rvd'};
+  if(vds[domain])document.getElementById(vds[domain]).style.display='none';
+  // データリセット
+  if(domain==='elder')Object.assign(DE,{overall:'著変なし、安定している',vital:'異常なし',food:'食事・水分摂取良好とのこと',treat:[],med:'',wound:'改善傾向にあり治癒に向かっている',infect:'感染兆候なし',stool:'',urine:'',obs:[],adl_move:'',adl_eat:'',adl_bath:'',carer:'',terminal:'',term_conscious:'',term_pain:'',term_resp:'',term_family:[],np:[]});
+  if(domain==='elder'&&document.getElementById('terminal-detail'))document.getElementById('terminal-detail').style.display='none';
+  if(domain==='mother')Object.assign(DM,{overall:'産後の経過良好、安定している',nursing:'',breast:'乳房の張りや熱感なし、異常認めず',mood:'気分の落ち込みや不安の訴えなし',sleep:'',support:'',baby:'児は活気あり、状態良好',jaundice:'',np:[]});
+  if(domain==='child')Object.assign(DC,{overall:'活気あり、全体的に安定している',vital:'異常なし',sym:[],care:[],np:[]});
+  if(domain==='medical')Object.assign(DMED,{overall:'著変なし、安定している',vital:'異常なし',treat:[],device:'機器類に異常なし、正常作動を確認',np:[]});
+  if(domain==='psych')Object.assign(DP,{mood:'気分は安定しており落ち着いた状態',sleep:'睡眠は十分に確保されている',activity:'定期的に外出できており社会参加を維持',med:'指示通り服薬できている',selfcare:'食事・清潔・整容は概ね自立して行えている',suicidal:'希死念慮・自傷の訴えなし、安全を確認した',relation:'家族・支援者との関係は安定している',np:[]});
+  if(domain==='rehab'){
+    Object.assign(DR,{pt:'',overall:'著変なし、安定している',vital:'異常なし',bi:new Array(10).fill(null),biScores:new Array(10).fill(null),rehab:[],goal:'',detail:'',np:[]});
+    renderBiItems();
+  }
+}
+
+// ===== 共通ユーティリティ =====
+function toggleEl(id,show){ document.getElementById(id).style.display=show?'grid':'none'; }
+function clearOpts(el,cls){
+  el.closest('.opts').querySelectorAll('.opt').forEach(b=>b.classList.remove('on-orange','on-pink','on-blue','on-green','on-purple','on-warn'));
+  el.classList.add(el.classList.contains('on-warn')?'on-warn':cls);
+}
+function togArr(el,obj,k,v,cls){
+  if(!Array.isArray(obj[k]))obj[k]=[];
+  const isWarn=el.classList.contains('on-warn');
+  const ac=isWarn?'on-warn':cls;
+  if(el.classList.contains(ac)||el.classList.contains('on-warn')){el.classList.remove(ac,'on-warn');obj[k]=obj[k].filter(x=>x!==v);}
+  else{el.classList.add(ac);obj[k].push(v);}
+}
+function stepNav(prefix,from,to,domain){
+  document.getElementById(prefix+from).classList.remove('active');
+  document.getElementById(prefix+to).classList.add('active');
+  updateProgress(domain,to);
+  window.scrollTo(0,0);
+}
+// card-note の値を取得してテキストに付加するヘルパー
+function noteVal(id){ const el=document.getElementById(id); return el&&el.value.trim()?'（'+el.value.trim()+'）':''; }
+
+// バイタル文字列生成
+function buildVital(prefix,obj){
+  if(obj.vital==='異常なし')return 'バイタルサイン異常なし。';
+  const vt=document.getElementById(prefix+'vt')?.value;
+  const vbp=document.getElementById(prefix+'vbp')?.value||document.getElementById(prefix+'bp')?.value;
+  const vp=document.getElementById(prefix+'vp')?.value;
+  const vsp=document.getElementById(prefix+'vsp')?.value;
+  const vrr=document.getElementById(prefix+'vrr')?.value;
+  let vals=[];
+  if(vt)vals.push('体温'+vt+'℃');
+  if(vbp)vals.push('血圧'+vbp+'mmHg');
+  if(vp)vals.push('脈拍'+vp+'回/分');
+  if(vsp)vals.push('SpO2 '+vsp+'%');
+  if(vrr)vals.push('呼吸数'+vrr+'回/分');
+  return (vals.length?vals.join('、'):' バイタルサイン測定実施')+'。';
+}
+function buildNvText(domain,npArr){
+  let t='';
+  if(nvState[domain]?.length)t+='次回訪問予定：'+nvState[domain].join('・')+'。';
+  if(npArr?.length)t+=npArr.join('、')+'訪問予定。';
+  return t;
+}
+
+// ===== 介護データ =====
+const DE={overall:'著変なし、安定している',vital:'異常なし',food:'食事・水分摂取良好とのこと',treat:[],med:'',wound:'改善傾向にあり治癒に向かっている',infect:'感染兆候なし',stool:'',urine:'',obs:[],adl_move:'',adl_eat:'',adl_bath:'',carer:'',terminal:'',term_conscious:'',term_pain:'',term_resp:'',term_family:[],np:[]};
+function selE(el,k,v){clearOpts(el,'on-blue');DE[k]=v;}
+function togE(el,k,v){togArr(el,DE,k,v,'on-blue');}
+function goE(f,t){
+  if(f===1)DE.med=document.getElementById('emed').value;
+  stepNav('e',f,t,'elder');
+}
+function buildElder(){
+  DE.med=document.getElementById('emed').value;
+  let t=buildVital('ev',DE);
+  t+='全身状態'+DE.overall+noteVal('note-e-overall')+'。';
+  if(DE.food)t+=DE.food+noteVal('note-e-food')+'。';
+  const vNote=noteVal('note-e-vital'); if(vNote)t+=vNote.slice(1,-1)+'。';
+  if(DE.obs.length)t+=DE.obs.join('、')+'。';
+  const obsNote=noteVal('note-e-obs');if(obsNote)t+=obsNote.slice(1,-1)+'。';
+  // ADL詳細
+  const adlParts=[];
+  if(DE.adl_move)adlParts.push('移動：'+DE.adl_move);
+  if(DE.adl_eat)adlParts.push('食事：'+DE.adl_eat);
+  if(DE.adl_bath)adlParts.push('清潔：'+DE.adl_bath);
+  if(adlParts.length)t+=adlParts.join('、')+'。';
+  if(DE.carer)t+=DE.carer+noteVal('note-e-carer')+'。';
+  if(DE.treat.length)t+=DE.treat.join('、')+'を実施'+noteVal('note-e-treat')+'。';
+  if(DE.med)t+=DE.med+'。';
+  if(DE.wound){t+='創部は'+DE.wound+noteVal('note-e-wound')+'。';if(DE.infect)t+=DE.infect+noteVal('note-e-infect')+'。';}
+  // 排泄
+  if(DE.stool){
+    let stoolTxt=DE.stool;
+    const cnt=document.getElementById('e-stool-cnt')?.value;
+    const stype=document.getElementById('e-stool-type')?.value;
+    if(cnt)stoolTxt+='（'+cnt+'回/日）';
+    if(stype)stoolTxt+='・'+stype;
+    t+=stoolTxt+noteVal('note-e-stool')+'。';
+  }
+  if(DE.urine)t+=DE.urine+noteVal('note-e-urine')+'。';
+  // ターミナル
+  if(DE.terminal==='ターミナル期にあり'){
+    t+='【ターミナルケア】';
+    if(DE.term_conscious)t+=DE.term_conscious;
+    const jcs=document.getElementById('e-jcs')?.value;
+    const nrs=document.getElementById('e-nrs')?.value;
+    if(jcs)t+='（'+jcs+'）';
+    if(nrs)t+='、疼痛NRS '+nrs+'/10';
+    t+='。';
+    if(DE.term_pain)t+=DE.term_pain+noteVal('note-e-term-pain')+'。';
+    if(DE.term_resp)t+=DE.term_resp+'。';
+    if(DE.term_family.length)t+=DE.term_family.join('、')+'。'+noteVal('note-e-term-family');
+  }
+  t+=buildNvText('elder',DE.np);
+  showResult(t,'elder');
+}
+
+// ===== 母子データ =====
+const DM={overall:'産後の経過良好、安定している',nursing:'',breast:'',mood:'',sleep:'',support:'',baby:'',jaundice:'',np:[]};
+function selM(el,k,v){clearOpts(el,'on-orange');DM[k]=v;}
+function togM(el,k,v){togArr(el,DM,k,v,'on-orange');}
+function goM(f,t){
+  if(f===2)DM.detail=document.getElementById('mdetail').value;
+  stepNav('m',f,t,'mother');
+}
+function buildMother(){
+  DM.detail=document.getElementById('mdetail')?.value||'';
+  let t='';
+  t+=DM.overall+noteVal('note-m-overall')+'。';
+  if(DM.nursing)t+=DM.nursing+noteVal('note-m-nursing')+'。';
+  if(DM.breast)t+=DM.breast+noteVal('note-m-breast')+'。';
+  if(DM.mood)t+=DM.mood+noteVal('note-m-mood')+'。';
+  if(DM.sleep)t+=DM.sleep+noteVal('note-m-sleep')+'。';
+  if(DM.support)t+=DM.support+noteVal('note-m-support')+'。';
+  if(DM.baby)t+='児は'+DM.baby+noteVal('note-m-baby')+'。';
+  if(DM.jaundice)t+=DM.jaundice+noteVal('note-m-jaundice')+'。';
+  const w=document.getElementById('mweight')?.value;
+  const a=document.getElementById('mage')?.value;
+  if(w||a){let b=[];if(a)b.push('日齢'+a+'日');if(w)b.push('体重'+w+'g');t+=b.join('、')+'。';}
+  if(DM.detail)t+=DM.detail+'。';
+  t+=buildNvText('mother',DM.np);
+  showResult(t,'mother');
+}
+
+// ===== 小児データ =====
+const DC={overall:'活気あり、全体的に安定している',vital:'異常なし',sym:[],care:[],np:[]};
+function selC(el,k,v){clearOpts(el,'on-pink');DC[k]=v;}
+function togC(el,k,v){togArr(el,DC,k,v,'on-pink');}
+function goC(f,t){
+  if(f===1)DC.detail=document.getElementById('cdetail').value;
+  stepNav('c',f,t,'child');
+}
+function buildChild(){
+  DC.detail=document.getElementById('cdetail')?.value||'';
+  let t=buildVital('cv',DC);
+  t+=DC.overall+noteVal('note-c-overall')+'。';
+  if(DC.sym.length){t+=DC.sym.join('、')+noteVal('note-c-sym')+'。';}
+  if(DC.care.length){t+=DC.care.join('、')+'を実施'+noteVal('note-c-care')+'。';}
+  if(DC.detail)t+=DC.detail+'。';
+  t+=buildNvText('child',DC.np);
+  showResult(t,'child');
+}
+
+// ===== 医療データ =====
+const DMED={overall:'著変なし、安定している',vital:'異常なし',treat:[],device:'',np:[]};
+function selMed(el,k,v){clearOpts(el,'on-green');DMED[k]=v;}
+function togMed(el,k,v){togArr(el,DMED,k,v,'on-green');}
+function goMed(f,t){
+  if(f===1)DMED.detail=document.getElementById('meddetail').value;
+  stepNav('med',f,t,'medical');
+}
+function buildMedical(){
+  DMED.detail=document.getElementById('meddetail')?.value||'';
+  let t=buildVital('medv',DMED);
+  t+='全身状態'+DMED.overall+noteVal('note-med-overall')+'。';
+  const vn=noteVal('note-med-vital');if(vn)t+=vn.slice(1,-1)+'。';
+  if(DMED.treat.length)t+=DMED.treat.join('、')+'を実施'+noteVal('note-med-treat')+'。';
+  if(DMED.detail)t+=DMED.detail+'。';
+  if(DMED.device)t+=DMED.device+noteVal('note-med-device')+'。';
+  t+=buildNvText('medical',DMED.np);
+  showResult(t,'medical');
+}
+
+// ===== 精神科データ =====
+const DP={mood:'気分は安定しており落ち着いた状態',sleep:'睡眠は十分に確保されている',activity:'定期的に外出できており社会参加を維持',med:'指示通り服薬できている',selfcare:'食事・清潔・整容は概ね自立して行えている',suicidal:'希死念慮・自傷の訴えなし、安全を確認した',relation:'家族・支援者との関係は安定している',np:[]};
+function selP(el,k,v){clearOpts(el,'on-purple');DP[k]=v;}
+function togP(el,k,v){togArr(el,DP,k,v,'on-purple');}
+function goP(f,t){
+  if(f===2)DP.obsex=document.getElementById('pobsex').value;
+  stepNav('p',f,t,'psych');
+}
+function buildPsych(){
+  DP.obsex=document.getElementById('pobsex')?.value||'';
+  let t='';
+  if(DP.mood)t+=DP.mood+noteVal('note-p-mood')+'。';
+  if(DP.sleep)t+=DP.sleep+noteVal('note-p-sleep')+'。';
+  if(DP.activity)t+=DP.activity+noteVal('note-p-activity')+'。';
+  if(DP.med)t+=DP.med+noteVal('note-p-med')+'。';
+  if(DP.selfcare)t+=DP.selfcare+noteVal('note-p-selfcare')+'。';
+  if(DP.suicidal)t+=DP.suicidal+noteVal('note-p-suicidal')+'。';
+  if(DP.relation)t+=DP.relation+noteVal('note-p-relation')+'。';
+  if(DP.obsex)t+=DP.obsex+'。';
+  t+=buildNvText('psych',DP.np);
+  showResult(t,'psych');
+}
+
+// ===== リハビリデータ =====
+const BI_ITEMS=[
+  {label:'食事',              opts:[{s:10,t:'自立'},{s:5,t:'部分介助'},{s:0,t:'全介助・不可'}]},
+  {label:'車椅子↔ベッド移乗', opts:[{s:15,t:'自立'},{s:10,t:'監視・軽介助'},{s:5,t:'大きな介助が必要'},{s:0,t:'全介助・不可'}]},
+  {label:'整容（洗顔・歯磨き）',opts:[{s:5,t:'自立'},{s:0,t:'介助あり'}]},
+  {label:'トイレ動作',        opts:[{s:10,t:'自立'},{s:5,t:'部分介助'},{s:0,t:'全介助・不可'}]},
+  {label:'入浴',              opts:[{s:5,t:'自立（シャワー含む）'},{s:0,t:'介助あり'}]},
+  {label:'歩行（または車椅子）',opts:[{s:15,t:'45m以上歩行自立'},{s:10,t:'監視下で歩行可'},{s:5,t:'車椅子自操45m以上'},{s:0,t:'不可'}]},
+  {label:'階段昇降',          opts:[{s:10,t:'自立'},{s:5,t:'監視・介助'},{s:0,t:'不可'}]},
+  {label:'更衣',              opts:[{s:10,t:'自立（装具含む）'},{s:5,t:'部分介助'},{s:0,t:'全介助・不可'}]},
+  {label:'排便管理',          opts:[{s:10,t:'自立（失禁なし）'},{s:5,t:'ときに失禁あり'},{s:0,t:'失禁あり・全介助'}]},
+  {label:'排尿管理',          opts:[{s:10,t:'自立（失禁なし）'},{s:5,t:'ときに失禁あり'},{s:0,t:'失禁あり・全介助'}]},
+];
+
+const DR={pt:'',overall:'著変なし、安定している',vital:'異常なし',bi:new Array(10).fill(null),biScores:new Array(10).fill(null),rehab:[],goal:'',detail:'',np:[]};
+
+function selR(el,k,v){clearOpts(el,'on-teal');DR[k]=v;}
+function togR(el,k,v){togArr(el,DR,k,v,'on-teal');}
+function goR(f,t){
+  if(f===2)DR.detail=document.getElementById('rdetail').value;
+  stepNav('r',f,t,'rehab');
+}
+
+function renderBiItems(){
+  const el=document.getElementById('bi-items-area');
+  if(!el)return;
+  el.innerHTML=BI_ITEMS.map((item,i)=>`
+    <div class="card" id="bi-card-${i}">
+      <div class="q" style="font-size:13px;">【${i+1}】${item.label}</div>
+      <div class="opts">
+        ${item.opts.map((opt,j)=>`<button class="opt" id="bi-opt-${i}-${j}" onclick="selectBiOpt(${i},${j},${opt.s})">${opt.s}点：${opt.t}</button>`).join('')}
+      </div>
+    </div>`).join('');
+  // 既選択状態を復元
+  DR.bi.forEach((optIdx,i)=>{
+    if(optIdx!==null){
+      BI_ITEMS[i].opts.forEach((_,j)=>{
+        document.getElementById(`bi-opt-${i}-${j}`)?.classList.toggle('on-teal',j===optIdx);
+      });
+    }
+  });
+  updateBiTotal();
+}
+
+function selectBiOpt(itemIdx,optIdx,score){
+  DR.bi[itemIdx]=optIdx;
+  DR.biScores[itemIdx]=score;
+  BI_ITEMS[itemIdx].opts.forEach((_,j)=>{
+    document.getElementById(`bi-opt-${itemIdx}-${j}`)?.classList.toggle('on-teal',j===optIdx);
+  });
+  document.getElementById(`bi-card-${itemIdx}`)?.style.removeProperty('border-color');
+  updateBiTotal();
+}
+
+function updateBiTotal(){
+  const answered=DR.biScores.filter(s=>s!==null);
+  const totalEl=document.getElementById('bi-total');
+  const judgeEl=document.getElementById('bi-judge');
+  if(!totalEl)return;
+  if(!answered.length){totalEl.textContent='—';judgeEl.textContent='項目を選択してください';return;}
+  const total=answered.reduce((a,b)=>a+b,0);
+  if(answered.length<10){totalEl.textContent=total+'（'+answered.length+'/10）';judgeEl.textContent='残り'+(10-answered.length)+'項目';return;}
+  totalEl.textContent=total;
+  judgeEl.textContent='判定：'+biJudgeText(total);
+}
+
+function biJudgeText(total){
+  if(total<=20)return '完全介助（寝たきり）';
+  if(total<=60)return '大部分介助が必要';
+  if(total<=90)return '一部介助が必要';
+  if(total<100)return '監視・見守りが必要';
+  return '完全自立';
+}
+
+function buildBiTableText(){
+  const total=DR.biScores.reduce((a,b)=>a+(b||0),0);
+  let t='【バーセルインデックス（BI）評価表】\n';
+  t+='═'.repeat(32)+'\n';
+  BI_ITEMS.forEach((item,i)=>{
+    const score=DR.biScores[i];
+    const label=score!==null?BI_ITEMS[i].opts[DR.bi[i]]?.t||'':'未評価';
+    t+=` ${String(i+1).padStart(2)}. ${item.label.padEnd(14)}　${score!==null?score+'点（'+label+'）':'— 未評価'}\n`;
+  });
+  t+='═'.repeat(32)+'\n';
+  t+=`合計：${total}点 / 100点満点\n`;
+  t+=`判定：${biJudgeText(total)}`;
+  return t;
+}
+
+function buildRehab(){
+  DR.detail=document.getElementById('rdetail')?.value||'';
+  const biAnswered=DR.biScores.filter(s=>s!==null).length;
+  let t='';
+  if(DR.pt)t+=`【担当：${DR.pt}】`;
+  t+=buildVital('rv',DR);
+  t+='全身状態'+DR.overall+noteVal('note-r-overall')+'。';
+  const vn=noteVal('note-r-vital');if(vn)t+=vn.slice(1,-1)+'。';
+  if(DR.rehab.length)t+=DR.rehab.join('、')+'を実施'+noteVal('note-r-rehab')+'。';
+  if(DR.goal)t+=DR.goal+noteVal('note-r-goal')+'。';
+  if(DR.detail)t+=DR.detail+'。';
+  if(biAnswered>0){
+    const biTotal=DR.biScores.filter(s=>s!==null).reduce((a,b)=>a+b,0);
+    t+=`バーセルインデックス：${biTotal}点（${biJudgeText(biTotal)}）。`;
+  }
+  t+=buildNvText('rehab',DR.np);
+  const biText=biAnswered===10?buildBiTableText():'';
+  showResult(t,'rehab',biText);
+}
+
+// ヘッダーナビからのリハビリ起動（患者未入力時はTOPへ）
+function startDomainNav(domain){
+  const name=document.getElementById('inp-patient').value.trim();
+  if(!name){showScreen('top');alert('患者名を入力後、リハビリを選択してください');return;}
+  startDomain(domain);
+}
+
+// ===== 結果表示 =====
+let currentText='',currentBiText='';
+function showResult(text,domain,biText){
+  currentText=text;
+  currentBiText=biText||'';
+  document.getElementById('rt').textContent=text;
+  const biCard=document.getElementById('rt-bi-card');
+  const biEl=document.getElementById('rt-bi');
+  const biBtnEl=document.getElementById('cbtn-bi');
+  if(biCard&&biEl){biCard.style.display=currentBiText?'block':'none';biEl.textContent=currentBiText;}
+  if(biBtnEl)biBtnEl.style.display=currentBiText?'block':'none';
+  const labels={mother:'母子ケア — 生成完了',child:'幼児・小児 — 生成完了',elder:'介護 — 生成完了',medical:'医療 — 生成完了',psych:'精神科 — 生成完了',rehab:'リハビリ — 生成完了'};
+  document.getElementById('result-label').textContent=labels[domain]||'生成完了';
+  const name=document.getElementById('inp-patient').value.trim();
+  const recs=loadRecords().filter(r=>r.patient===name&&r.domain===domain).sort((a,b)=>b.date.localeCompare(a.date));
+  if(recs.length>0){
+    document.getElementById('prev-compare-txt').textContent='前回（'+recs[0].date+'）: '+recs[0].text.slice(0,80)+'…';
+    document.getElementById('prev-compare').style.display='block';
+  } else { document.getElementById('prev-compare').style.display='none'; }
+  showScreen('result');
+  document.getElementById('cmsg').textContent='';
+}
+
+// ===== コピー =====
+function cp(){ copyText(currentText,'cmsg'); }
+function cpBi(){ copyText(currentBiText,'cmsg'); }
+function cpDetail(){ copyText(document.querySelector('#detail-content .rt')?.textContent||'',''); }
+let reportAllText='';
+function cpReport(){ copyText(reportAllText,'rcmsg'); }
+
+// ===== 患者マスタ =====
+const MASTER_KEY='tsubasa_master_v5';
+function loadMasters(){ try{ return JSON.parse(localStorage.getItem(MASTER_KEY)||'[]'); }catch(e){ return []; } }
+function saveMasters(arr){ localStorage.setItem(MASTER_KEY,JSON.stringify(arr)); }
+
+let editingPatientId=null;
+
+function showPatientListScreen(){
+  const masters=loadMasters();
+  const el=document.getElementById('patient-list-content');
+  if(!masters.length){
+    el.innerHTML='<div class="empty-msg">患者マスタが登録されていません<br><br>右上の「＋新規登録」から追加してください</div>';
+  } else {
+    el.innerHTML=masters.map(m=>`
+      <div class="pt-card" onclick="showPatientEditScreen('${m.id}')">
+        <div class="pt-info">
+          <h3>${m.name} 様</h3>
+          <p>${m.disease||'病名未登録'} / ${m.care||''}<br>${m.hospital||''}</p>
+        </div>
+        <span class="pt-badge">${m.care||'未設定'}</span>
+      </div>`).join('');
+  }
+  showScreen('patient-list');
+}
+
+function showPatientEditScreen(id){
+  editingPatientId=id;
+  const fields=['name','kana','dob','gender','addr','tel','care','disease','doctor','dept','hospital','allergy','cm-office','cm','cm-tel','family','family-tel','adl','notes','nurse1','nurse1-role','nurse2','nurse2-role'];
+  if(id){
+    const m=loadMasters().find(x=>x.id===id);
+    if(!m)return;
+    fields.forEach(f=>{ const el=document.getElementById('pt-'+f); if(el)el.value=m[f.replace('-','_')]||''; });
+    document.getElementById('pt-del-btn').style.display='block';
+  } else {
+    fields.forEach(f=>{ const el=document.getElementById('pt-'+f); if(el)el.value=''; });
+    document.getElementById('pt-del-btn').style.display='none';
+  }
+  showScreen('patient-edit');
+}
+
+function savePatientMaster(){
+  const name=document.getElementById('pt-name').value.trim();
+  if(!name){ alert('氏名を入力してください'); return; }
+  const masters=loadMasters();
+  const data={
+    id: editingPatientId||Date.now()+'',
+    name, kana:document.getElementById('pt-kana').value,
+    dob:document.getElementById('pt-dob').value,
+    gender:document.getElementById('pt-gender').value,
+    addr:document.getElementById('pt-addr').value,
+    tel:document.getElementById('pt-tel').value,
+    care:document.getElementById('pt-care').value,
+    disease:document.getElementById('pt-disease').value,
+    doctor:document.getElementById('pt-doctor').value,
+    dept:document.getElementById('pt-dept').value,
+    hospital:document.getElementById('pt-hospital').value,
+    allergy:document.getElementById('pt-allergy').value,
+    cm_office:document.getElementById('pt-cm-office').value,
+    cm:document.getElementById('pt-cm').value,
+    cm_tel:document.getElementById('pt-cm-tel').value,
+    family:document.getElementById('pt-family').value,
+    family_tel:document.getElementById('pt-family-tel').value,
+    adl:document.getElementById('pt-adl').value,
+    notes:document.getElementById('pt-notes').value,
+    nurse1:document.getElementById('pt-nurse1').value,
+    nurse1_role:document.getElementById('pt-nurse1-role').value,
+    nurse2:document.getElementById('pt-nurse2').value,
+    nurse2_role:document.getElementById('pt-nurse2-role').value,
+    updatedAt:new Date().toISOString()
+  };
+  if(editingPatientId){
+    const idx=masters.findIndex(x=>x.id===editingPatientId);
+    if(idx>=0)masters[idx]=data; else masters.push(data);
+  } else { masters.push(data); }
+  saveMasters(masters);
+  // 患者名リストにも登録
+  savePatient(name);
+  alert('保存しました');
+  showPatientListScreen();
+}
+
+function deletePatientMaster(){
+  if(!editingPatientId)return;
+  if(!confirm('この患者マスタを削除しますか？'))return;
+  saveMasters(loadMasters().filter(x=>x.id!==editingPatientId));
+  showPatientListScreen();
+}
+
+// ===== 計画書 =====
+const planDest=['主治医'];
+let planIssues=[];
+
+function togPlanOpt(el,group,v){
+  if(group==='dest'){
+    const idx=planDest.indexOf(v);
+    if(idx>=0){ planDest.splice(idx,1); el.classList.remove('on'); }
+    else{ planDest.push(v); el.classList.add('on'); }
+  }
+}
+
+function showPlanScreen(){
+  // 患者セレクト生成
+  const masters=loadMasters();
+  const psel=document.getElementById('plan-patient-sel');
+  psel.innerHTML='<option value="">-- 患者を選択 --</option>'+
+    masters.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+  // 月セレクト（今月＋前後3ヶ月）
+  const now=new Date();
+  const months=[];
+  for(let i=-1;i<=3;i++){
+    const d=new Date(now.getFullYear(),now.getMonth()+i,1);
+    months.push(d.getFullYear()+'-'+(String(d.getMonth()+1).padStart(2,'0')));
+  }
+  document.getElementById('plan-month-sel').innerHTML=months.map(m=>`<option value="${m}" ${m===months[1]?'selected':''}>${m.replace('-','年')}月</option>`).join('');
+  document.getElementById('plan-edit-area').style.display='none';
+  document.getElementById('plan-result-area').style.display='none';
+  showScreen('plan');
+}
+
+function generatePlan(){
+  const masterId=document.getElementById('plan-patient-sel').value;
+  const month=document.getElementById('plan-month-sel').value;
+  if(!masterId){ alert('患者を選択してください'); return; }
+  const master=loadMasters().find(x=>x.id===masterId);
+  if(!master){ alert('患者マスタが見つかりません'); return; }
+
+  // 当月の記録を取得
+  const recs=loadRecords().filter(r=>r.patient===master.name&&r.date.startsWith(month))
+    .sort((a,b)=>a.date.localeCompare(b.date));
+
+  // 課題を自動生成
+  planIssues=[];
+  const [year,mon]=month.split('-');
+  const nextMon=new Date(parseInt(year),parseInt(mon),1); // 翌月1日
+  const planDateStr=nextMon.getFullYear()+'年'+(nextMon.getMonth()+1)+'月';
+
+  if(recs.length>0){
+    // 記録から課題を自動抽出
+    const allText=recs.map(r=>r.text).join(' ');
+
+    // 課題1：バイタル・全身管理
+    const vitalIssue=buildVitalIssue(master,recs,planDateStr);
+    planIssues.push(vitalIssue);
+
+    // 課題2：主病名に基づく疾患管理
+    if(master.disease){
+      planIssues.push(buildDiseaseIssue(master,recs,planDateStr));
+    }
+
+    // 課題3：ADL・生活支援
+    planIssues.push(buildAdlIssue(master,recs,planDateStr));
+
+    // 課題4：特記（警告フラグ）
+    const warns=recs.filter(r=>r.text.includes('悪化')||r.text.includes('感染')||r.text.includes('転倒')||r.text.includes('希死念慮')||r.text.includes('浮腫'));
+    if(warns.length>0) planIssues.push(buildWarnIssue(master,warns,planDateStr));
+
+  } else {
+    // 新規患者：マスタ情報から課題を生成
+    planIssues.push(buildVitalIssueNew(master,planDateStr));
+    if(master.disease) planIssues.push(buildDiseaseIssue(master,[],planDateStr));
+    planIssues.push(buildAdlIssueNew(master,planDateStr));
+  }
+
+  // 衛生材料・備考の初期値
+  document.getElementById('plan-material-treat').value=master.notes?.includes('皮膚')?'皮膚処置':'';
+  document.getElementById('plan-備考').value=
+    [master.allergy?'アレルギー：'+master.allergy:'',
+     master.notes||'',
+     master.family?'家族：'+master.family+(master.family_tel?' TEL:'+master.family_tel:''):'']
+    .filter(Boolean).join('\n');
+
+  renderPlanIssues();
+  document.getElementById('plan-edit-area').style.display='block';
+  document.getElementById('plan-result-area').style.display='none';
+  window.scrollTo(0,0);
+}
+
+// ===== 課題ビルダー =====
+function buildVitalIssue(master,recs,planDateStr){
+  const treats=[...new Set(recs.flatMap(r=>r.text.match(/([^。、]+(?:処置|介助|管理|確認))/g)||[]))].slice(0,5);
+  return {
+    date:planDateStr,
+    issue:'バイタルサイン管理・全身状態の観察',
+    content:`【看護目標】全身状態の安定を維持し、異常の早期発見・早期対応を図る。\n\n【支援内容】\n・毎回訪問時にバイタルサイン測定（体温・血圧・脈拍・SpO2・呼吸数）\n・体重測定（浮腫・心機能の指標として活用）\n・食事・水分摂取状況の確認\n・全身皮膚状態の観察\n${treats.length?'・'+treats.join('、')+'等を実施\n':''}・異常時は主治医（${master.hospital||'主治医'}）へ速やかに報告`,
+    eval:'バイタルサイン・全身状態を指標に、安定した在宅生活の継続を目標とする。'
+  };
+}
+function buildVitalIssueNew(master,planDateStr){
+  return {
+    date:planDateStr,
+    issue:'バイタルサイン管理・全身状態の観察',
+    content:`【看護目標】全身状態の安定を維持し、異常の早期発見・早期対応を図る。\n\n【支援内容】\n・毎回訪問時にバイタルサイン測定（体温・血圧・脈拍・SpO2）\n・体重測定\n・食事・水分摂取状況の確認\n・服薬状況の確認・管理支援\n・異常時は主治医（${master.hospital||'主治医'}）へ速やかに報告`,
+    eval:'状態の変化に注意しながら、継続的な観察を実施する。'
+  };
+}
+function buildDiseaseIssue(master,recs,planDateStr){
+  const diseases=master.disease||'';
+  const hasCHF=diseases.includes('心不全');
+  const hasDM=diseases.includes('糖尿病');
+  const hasStroke=diseases.includes('脳');
+  let content=`【看護目標】${diseases}の増悪を予防し、在宅での安定した療養生活を支援する。\n\n【支援内容】\n`;
+  if(hasCHF) content+='・体重・浮腫・呼吸状態の観察（心不全増悪の早期発見）\n・労作時の息切れ・動悸・易疲労感の確認\n・水分・塩分摂取状況の確認\n';
+  if(hasDM) content+='・血糖値の確認（自己測定の支援）\n・インスリン投与管理\n・足趾・皮膚状態の観察（糖尿病性末梢神経障害）\n';
+  if(hasStroke) content+='・麻痺側の関節可動域・筋緊張の確認\n・嚥下状態・口腔ケアの支援\n';
+  content+='・内服状況の確認・管理\n・症状悪化時の緊急連絡体制の確認';
+  return { date:planDateStr, issue:diseases+'の管理・増悪予防', content, eval:'症状の変化に早期対応し、増悪なく在宅生活を継続できることを目標とする。' };
+}
+function buildAdlIssue(master,recs,planDateStr){
+  const adlInfo=master.adl||'';
+  return {
+    date:planDateStr,
+    issue:'ADL維持・安全な日常生活の支援',
+    content:`【看護目標】現状のADLを可能な限り維持し、安全な在宅生活を継続する。\n\n【現状のADL】\n${adlInfo||'ADL状況は患者マスタを確認のこと'}\n\n【支援内容】\n・移動・移乗の安全確認\n・排泄支援・排泄状況の観察\n・入浴・清潔ケアの支援\n・転倒リスクのアセスメント・環境整備\n・介護者（${master.family||'家族'}）への介護指導・負担軽減支援`,
+    eval:'ADLの変化を継続観察し、介護者の負担軽減にも配慮しながら支援する。'
+  };
+}
+function buildAdlIssueNew(master,planDateStr){
+  return {
+    date:planDateStr,
+    issue:'ADL維持・安全な日常生活の支援',
+    content:`【看護目標】現状のADLを可能な限り維持し、安全な在宅生活を継続する。\n\n【支援内容】\n・移動・移乗の安全確認\n・排泄支援・排泄状況の観察\n・清潔ケアの支援\n・転倒リスクのアセスメント・環境整備\n・家族への介護指導・負担軽減支援`,
+    eval:'ADLの変化を継続観察し、安全な在宅生活の継続を目標とする。'
+  };
+}
+function buildWarnIssue(master,warns,planDateStr){
+  const warnItems=warns.map(r=>r.date.slice(5)+'：'+r.text.slice(0,40)).join('\n');
+  return {
+    date:planDateStr,
+    issue:'特記事項への対応・継続観察',
+    content:`【看護目標】前月に確認された特記事項に対し、継続的な観察と適切な対応を行う。\n\n【前月の特記事項】\n${warnItems}\n\n【支援内容】\n・上記事項の経過を重点的に観察\n・主治医・ケアマネジャー（${master.cm||'ケアマネ'}）への情報共有\n・緊急時対応フローの確認`,
+    eval:'特記事項の改善・安定を目標とし、関係機関と連携して対応する。'
+  };
+}
+
+// ===== 課題レンダリング =====
+function renderPlanIssues(){
+  const el=document.getElementById('plan-issues-area');
+  el.innerHTML=planIssues.map((issue,i)=>`
+    <div style="border:1px solid #e0ded8;border-radius:10px;padding:10px;margin-bottom:10px;background:#FAFAF8;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:12px;font-weight:700;color:#2c6fab;">No.${i+1}</span>
+        <button onclick="removePlanIssue(${i})" style="border:none;background:none;color:#aaa;font-size:13px;cursor:pointer;">✕</button>
+      </div>
+      <div class="plan-field"><label>年月日</label>
+        <input type="text" value="${issue.date}" onchange="planIssues[${i}].date=this.value" style="width:100%;padding:6px 9px;border-radius:7px;border:1px solid #D3D1C7;background:#fff;font-size:13px;font-family:inherit;">
+      </div>
+      <div class="plan-field"><label>療養上の課題・支援内容のタイトル</label>
+        <input type="text" value="${issue.issue}" onchange="planIssues[${i}].issue=this.value" style="width:100%;padding:6px 9px;border-radius:7px;border:1px solid #D3D1C7;background:#fff;font-size:13px;font-family:inherit;">
+      </div>
+      <div class="plan-field"><label>支援内容詳細</label>
+        <textarea rows="6" onchange="planIssues[${i}].content=this.value" style="width:100%;padding:7px 9px;border-radius:7px;border:1px solid #D3D1C7;background:#fff;font-size:12px;font-family:inherit;resize:vertical;line-height:1.7;">${issue.content}</textarea>
+      </div>
+      <div class="plan-field"><label>評価</label>
+        <textarea rows="2" onchange="planIssues[${i}].eval=this.value" style="width:100%;padding:7px 9px;border-radius:7px;border:1px solid #D3D1C7;background:#fff;font-size:12px;font-family:inherit;resize:vertical;">${issue.eval}</textarea>
+      </div>
+    </div>`).join('');
+}
+
+function addPlanIssue(){
+  const month=document.getElementById('plan-month-sel').value;
+  const [y,m]=month.split('-');
+  const nextMon=new Date(parseInt(y),parseInt(m),1);
+  planIssues.push({date:nextMon.getFullYear()+'年'+(nextMon.getMonth()+1)+'月',issue:'',content:'',eval:''});
+  renderPlanIssues();
+}
+function removePlanIssue(i){ planIssues.splice(i,1); renderPlanIssues(); }
+
+// ===== 計画書テキスト出力 =====
+function buildPlanText(){
+  const masterId=document.getElementById('plan-patient-sel').value;
+  const master=loadMasters().find(x=>x.id===masterId);
+  if(!master)return;
+  const month=document.getElementById('plan-month-sel').value;
+  const [year,mon]=month.split('-');
+
+  // 生年月日→和暦計算
+  const dobText=master.dob?formatWareki(master.dob):'';
+
+  // 宛先テキスト
+  const destText=planDest.length?'宛先（'+planDest.join('・')+'）':'';
+
+  let t='';
+  t+=`【訪問看護計画書】\n`;
+  t+=`計画月：${year}年${parseInt(mon)}月\n`;
+  t+=`${destText}\n`;
+  t+=`\n`;
+  t+=`■ 利用者情報\n`;
+  t+=`利用者氏名：${master.name} 様\n`;
+  if(dobText)t+=`生年月日：${dobText}\n`;
+  t+=`要介護認定の状況：${master.care||''}\n`;
+  if(master.addr)t+=`住所：${master.addr}\n`;
+  if(master.cm_office)t+=`居宅介護支援事業所：${master.cm_office}\n`;
+  if(master.cm)t+=`ケアマネジャー：${master.cm} 様\n`;
+  t+=`\n`;
+  t+=`■ 指示書・主治医\n`;
+  if(master.hospital)t+=`医療機関名：${master.hospital}\n`;
+  if(master.doctor)t+=`主治医氏名：${master.doctor} 先生\n`;
+  if(master.dept)t+=`診療科：${master.dept}\n`;
+  t+=`\n`;
+
+  // 療養上の課題・支援内容
+  planIssues.forEach((issue,i)=>{
+    t+=`■ 療養上の課題・支援内容 No.${i+1}\n`;
+    t+=`年月日：${issue.date}\n`;
+    t+=`課題・支援内容：\n${issue.content}\n`;
+    t+=`評価：${issue.eval}\n\n`;
+  });
+
+  // 衛生材料
+  const matTreat=document.getElementById('plan-material-treat').value;
+  const matItem=document.getElementById('plan-material-item').value;
+  const matQty=document.getElementById('plan-material-qty').value;
+  if(matTreat||matItem){
+    t+=`■ 衛生材料の情報\n`;
+    t+=`衛生材料が必要な処置の有無：有り\n`;
+    if(matTreat)t+=`処置の内容：${matTreat}\n`;
+    if(matItem)t+=`衛生材料（種類・サイズ）：${matItem}\n`;
+    if(matQty)t+=`必要量：${matQty}\n`;
+    t+=`\n`;
+  }
+
+  // 備考
+  const biko=document.getElementById('plan-備考').value;
+  if(biko){t+=`■ 備考\n${biko}\n\n`;}
+
+  // 作成者
+  t+=`■ 作成者\n`;
+  if(master.nurse1)t+=`作成者①：${master.nurse1}　職種：${master.nurse1_role||'看護師'}\n`;
+  if(master.nurse2)t+=`作成者②：${master.nurse2}　職種：${master.nurse2_role||''}\n`;
+  t+=`\n訪問看護ステーション 翼\n`;
+
+  document.getElementById('plan-result-text').textContent=t;
+  document.getElementById('plan-edit-area').style.display='none';
+  document.getElementById('plan-result-area').style.display='block';
+  document.getElementById('plan-cmsg').textContent='';
+  window.scrollTo(0,0);
+}
+
+function cpPlan(){ copyText(document.getElementById('plan-result-text').textContent,'plan-cmsg'); }
+
+// 和暦変換
+function formatWareki(dob){
+  if(!dob)return '';
+  const d=new Date(dob);
+  const y=d.getFullYear();
+  const m=d.getMonth()+1;
+  const day=d.getDate();
+  let era='';let baseYear=0;
+  if(y>=2019||(y===2019&&m>=5)){era='令和';baseYear=2018;}
+  else if(y>=1989||(y===1989&&m>=1&&day>=8)){era='平成';baseYear=1988;}
+  else if(y>=1926){era='昭和';baseYear=1925;}
+  else{era='大正';baseYear=1911;}
+  return `${era}${y-baseYear}年${m}月${day}日（${new Date().getFullYear()-y}歳）`;
+}
+function copyText(txt,msgId){
+  if(!txt)return;
+  if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(()=>{ if(msgId)showCopied(msgId);else alert('コピーしました'); }); }
+  else{ const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);if(msgId)showCopied(msgId);else alert('コピーしました'); }
+}
+function showCopied(id){ const el=document.getElementById(id);if(el){el.textContent='コピーしました';setTimeout(()=>{el.textContent='';},2500);} }
+
+// ===== 保存 =====
+function saveAndRestart(){
+  const name=document.getElementById('inp-patient').value.trim();
+  const date=document.getElementById('inp-date').value;
+  if(!name||!currentText)return;
+  const recs=loadRecords();
+  recs.push({id:Date.now()+'',patient:name,date,domain:currentDomain,text:currentText,createdAt:new Date().toISOString()});
+  saveRecords(recs);
+  savePatient(name);
+  document.getElementById('inp-patient').value='';
+  currentText='';
+  showScreen('top');
+}
+
+// ===== 記録一覧 =====
+let currentFilter='all',currentDetailId='';
+function showHistScreen(){ renderRecList(currentFilter); showScreen('hist'); }
+function filterRec(f){
+  currentFilter=f;
+  ['all','mother','child','elder','medical','psych','rehab'].forEach(k=>{
+    document.getElementById('fb-'+k)?.classList.toggle('on',k===f);
+  });
+  renderRecList(f);
+}
+function renderRecList(f){
+  const recs=loadRecords().sort((a,b)=>b.date.localeCompare(a.date));
+  const filtered=f==='all'?recs:recs.filter(r=>r.domain===f);
+  const el=document.getElementById('rec-list');
+  if(!filtered.length){el.innerHTML='<div class="empty-msg">記録はまだありません</div>';return;}
+  el.innerHTML=filtered.map(r=>`<div class="rec-card" onclick="showDetail('${r.id}')">
+    <div class="rec-top"><span class="rec-patient">${r.patient}</span><span class="rec-date">${r.date}</span></div>
+    <span class="rec-domain rd-${r.domain}">${domainLabel(r.domain)}</span>
+    <div class="rec-text">${r.text}</div></div>`).join('');
+}
+function showDetail(id){
+  const r=loadRecords().find(x=>x.id===id);
+  if(!r)return;
+  currentDetailId=id;
+  document.getElementById('detail-content').innerHTML=`<div class="detail-rec"><div class="rl">${r.patient} / ${r.date} / ${domainLabel(r.domain)}</div><div class="rt">${r.text}</div></div>`;
+  showScreen('detail');
+}
+function delRecord(){
+  if(!confirm('この記録を削除しますか？'))return;
+  saveRecords(loadRecords().filter(r=>r.id!==currentDetailId));
+  showHistScreen();
+}
+
+// ===== 月次まとめ =====
+function showMonthScreen(){
+  const recs=loadRecords();
+  const months=[...new Set(recs.map(r=>r.date.slice(0,7)))].sort((a,b)=>b.localeCompare(a));
+  const now=new Date();
+  const thisMonth=now.getFullYear()+'-'+(String(now.getMonth()+1).padStart(2,'0'));
+  if(!months.includes(thisMonth))months.unshift(thisMonth);
+  document.getElementById('month-sel').innerHTML=months.map(m=>`<option value="${m}">${m.replace('-','年')}月</option>`).join('');
+  renderMonth();
+  showScreen('month');
+}
+function renderMonth(){
+  const month=document.getElementById('month-sel').value;
+  const recs=loadRecords().filter(r=>r.date.startsWith(month)).sort((a,b)=>a.date.localeCompare(b.date));
+  const el=document.getElementById('month-content');
+  if(!recs.length){el.innerHTML='<div class="empty-msg">この月の記録はありません</div>';return;}
+  const byPatient={};
+  recs.forEach(r=>{if(!byPatient[r.patient])byPatient[r.patient]=[];byPatient[r.patient].push(r);});
+  el.innerHTML=Object.entries(byPatient).map(([p,rs])=>`<div class="sum-block">
+    <div class="sum-patient">【${p}】</div>
+    <div class="sum-text">${rs.map(r=>r.date.slice(5)+' ('+domainLabel(r.domain)+') '+r.text).join('\n')}</div>
+  </div>`).join('');
+}
+function exportCSV(){
+  const month=document.getElementById('month-sel').value;
+  const recs=loadRecords().filter(r=>r.date.startsWith(month)).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!recs.length){alert('この月の記録はありません');return;}
+  const blob=new Blob(['\uFEFF'+'患者名,日付,領域,記録内容\n'+recs.map(r=>`"${r.patient}","${r.date}","${domainLabel(r.domain)}","${r.text.replace(/"/g,'""')}"`).join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='tsubasa_'+month+'.csv';a.click();
+}
+function exportPrint(){
+  const month=document.getElementById('month-sel').value;
+  const recs=loadRecords().filter(r=>r.date.startsWith(month)).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!recs.length){alert('この月の記録はありません');return;}
+  const byPatient={};
+  recs.forEach(r=>{if(!byPatient[r.patient])byPatient[r.patient]=[];byPatient[r.patient].push(r);});
+  const html=`<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><style>body{font-family:'Hiragino Sans',sans-serif;font-size:12px;padding:20px;}h2{font-size:13px;margin:12px 0 4px;border-bottom:1px solid #ccc;}.row{margin-bottom:4px;line-height:1.7;}.d{color:#555;margin-right:5px;}</style></head><body>
+  <h1 style="font-size:14px;margin-bottom:6px;">訪問看護ステーション 翼 — ${month.replace('-','年')}月 記録</h1>
+  ${Object.entries(byPatient).map(([p,rs])=>`<h2>${p}</h2>${rs.map(r=>`<div class="row"><span class="d">${r.date.slice(5)}</span>${r.text}</div>`).join('')}`).join('')}
+  </body></html>`;
+  const w=window.open('','_blank');w.document.write(html);w.document.close();w.print();
+}
+
+// ===== 報告書（要約文生成） =====
+function showReport(){
+  const month=document.getElementById('month-sel').value;
+  const recs=loadRecords().filter(r=>r.date.startsWith(month)).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!recs.length){alert('この月の記録はありません');return;}
+
+  const [year,mon]=month.split('-');
+  document.getElementById('report-meta').textContent=year+'年'+parseInt(mon)+'月分 — 訪問看護ステーション 翼';
+
+  const byPatient={};
+  recs.forEach(r=>{if(!byPatient[r.patient])byPatient[r.patient]=[];byPatient[r.patient].push(r);});
+
+  reportAllText='';
+  const blocks=Object.entries(byPatient).map(([patient,rs])=>{
+    const visitCount=rs.length;
+    const firstDate=rs[0].date.slice(5).replace('-','/');
+    const lastDate=rs[rs.length-1].date.slice(5).replace('-','/');
+    const domainTypes=[...new Set(rs.map(r=>domainLabel(r.domain)))].join('・');
+
+    // ===== 要約ロジック =====
+    // 1. 月初→月末の状態変化を追跡
+    const statusFlow=rs.map(r=>{
+      const t=r.text;
+      if(t.includes('不安定'))return 'unstable';
+      if(t.includes('やや不安定')||t.includes('悪化'))return 'poor';
+      if(t.includes('ほぼ安定')||t.includes('やや低下')||t.includes('改善傾向'))return 'fair';
+      return 'stable';
+    });
+    const firstStatus=statusFlow[0];
+    const lastStatus=statusFlow[statusFlow.length-1];
+    const statusTransition=()=>{
+      if(firstStatus==='stable'&&lastStatus==='stable')return '月を通じて安定した状態を維持';
+      if((firstStatus==='poor'||firstStatus==='unstable')&&(lastStatus==='stable'||lastStatus==='fair'))return '月初に不安定な状態がみられたものの、月末にかけて改善傾向';
+      if((firstStatus==='stable'||firstStatus==='fair')&&(lastStatus==='poor'||lastStatus==='unstable'))return '月初は安定していたが、月末にかけてやや状態の変化がみられた';
+      return '経過を通じて変動がみられたが継続的に観察を実施';
+    };
+
+    // 2. 実施処置を集約（ユニーク化）
+    const allTreats=[...new Set(rs.flatMap(r=>{
+      const matches=[...r.text.matchAll(/([^。、]+(?:処置|介助|管理|療法|確認|実施|観察))/g)];
+      return matches.map(m=>m[1].trim()).filter(s=>s.length<20);
+    }))].slice(0,6);
+
+    // 3. 特記事項（警告フラグ）
+    const warnings=rs.filter(r=>r.text.includes('悪化')||r.text.includes('感染兆候')||r.text.includes('要観察')||r.text.includes('希死念慮')||r.text.includes('緊急')||r.text.includes('強い不安'));
+    const warningText=warnings.length>0
+      ? `なお、${warnings.map(r=>r.date.slice(5).replace('-','/')+'の訪問にて'+r.text.slice(0,30)+'…の所見あり').join('。また、')}。`
+      : '';
+
+    // 4. 次回訪問の示唆
+    const lastNv=rs[rs.length-1].text.match(/次回訪問予定：([^。]+)/);
+    const nextVisitText=lastNv?`次回は${lastNv[1]}を予定しています。`:'引き続き定期訪問を継続予定です。';
+
+    // ===== 報告書本文組み立て =====
+    const reportText=
+`【訪問看護経過報告書】
+患者氏名：${patient} 様
+報告期間：${year}年${parseInt(mon)}月（${firstDate}〜${lastDate}、計${visitCount}回）
+ケア区分：${domainTypes}
+
+【経過の概要】
+${statusTransition()}、計${visitCount}回の訪問看護を実施いたしました。${allTreats.length?allTreats.join('、')+'などを中心にケアを提供しました。':''}
+${warningText}
+【訪問日別経過】
+${rs.map(r=>`・${r.date.slice(5).replace('-','/')}　${r.text}`).join('\n')}
+
+【今後の方針】
+${nextVisitText}引き続き状態の変化に注意しながら、継続的な訪問看護を実施してまいります。
+
+訪問看護ステーション 翼
+担当者：`;
+
+    reportAllText+=reportText+'\n\n'+'─'.repeat(40)+'\n\n';
+    return `<div class="report-block">
+      <div class="report-name">${patient} 様</div>
+      <div class="report-text">${reportText.replace(/\n/g,'<br>')}</div>
+    </div>`;
+  }).join('');
+
+  reportAllText=reportAllText.trim();
+  document.getElementById('report-content').innerHTML=blocks;
+  showScreen('report');
+  document.getElementById('rcmsg').textContent='';
+}
+
+// ===== EPDS =====
+const EPDS_KEY='tsubasa_epds_v6';
+function loadEpdsRecords(){ try{ return JSON.parse(localStorage.getItem(EPDS_KEY)||'[]'); }catch(e){ return []; } }
+function saveEpdsRecords(arr){ localStorage.setItem(EPDS_KEY,JSON.stringify(arr)); }
+
+// EPDS質問データ（標準日本語版）
+const EPDS_QS=[
+  {
+    num:1, text:'笑うことができたし、物事のおかしい面もわかった',
+    opts:['いつもと同様にできた','あまりできなかった','明らかにできなかった','全くできなかった'],
+    scores:[0,1,2,3], reverse:false
+  },
+  {
+    num:2, text:'物事を楽しみにして待った',
+    opts:['いつもと同様にできた','あまりできなかった','明らかにできなかった','ほとんどできなかった'],
+    scores:[0,1,2,3], reverse:false
+  },
+  {
+    num:3, text:'物事がうまくいかないとき、自分を不必要に責めた',
+    opts:['いつもそうだった','かなりそうだった','時々そうだった','そうでなかった'],
+    scores:[3,2,1,0], reverse:true
+  },
+  {
+    num:4, text:'はっきりした理由もないのに不安になったり、心配したりした',
+    opts:['そうでなかった','ほとんどそうでなかった','時々あった','しょっちゅうあった'],
+    scores:[0,1,2,3], reverse:false
+  },
+  {
+    num:5, text:'はっきりした理由もないのに恐怖に襲われた',
+    opts:['かなりあった','時々あった','めったになかった','全くなかった'],
+    scores:[3,2,1,0], reverse:true
+  },
+  {
+    num:6, text:'することがたくさんあって大変だった',
+    opts:['たいていそうだった','かなりそうだった','時々そうだった','そうでなかった'],
+    scores:[3,2,1,0], reverse:true
+  },
+  {
+    num:7, text:'不幸せな気分なので、眠りにくかった',
+    opts:['たいていそうだった','時々そうだった','あまりなかった','全くなかった'],
+    scores:[3,2,1,0], reverse:true
+  },
+  {
+    num:8, text:'悲しくなったり、惨めになったりした',
+    opts:['たいていそうだった','かなりそうだった','あまりなかった','全くなかった'],
+    scores:[3,2,1,0], reverse:true
+  },
+  {
+    num:9, text:'不幸せな気分なので、泣いていた',
+    opts:['たいていそうだった','かなりそうだった','時々あった','全くなかった'],
+    scores:[3,2,1,0], reverse:true
+  },
+  {
+    num:10, text:'自分自身を傷つけるという考えが浮かんだ',
+    opts:['かなりそうだった','時々あった','めったになかった','全くなかった'],
+    scores:[3,2,1,0], reverse:true
+  }
+];
+
+// 選択状態管理
+const epdsAnswers=new Array(10).fill(null);
+
+function showEpdsScreen(){
+  // 日付初期化
+  const d=new Date();
+  document.getElementById('epds-date').value=d.getFullYear()+'-'+(String(d.getMonth()+1).padStart(2,'0'))+'-'+(String(d.getDate()).padStart(2,'0'));
+  // 入力リセット
+  epdsAnswers.fill(null);
+  renderEpdsQuestions();
+  document.getElementById('epds-input-area').style.display='block';
+  document.getElementById('epds-result-area').style.display='none';
+  switchEpdsTab('input');
+  showScreen('epds');
+}
+
+function switchEpdsTab(tab){
+  document.getElementById('epds-tab-input').classList.toggle('on',tab==='input');
+  document.getElementById('epds-tab-hist').classList.toggle('on',tab==='hist');
+  document.getElementById('epds-input-area').style.display=tab==='input'?'block':'none';
+  document.getElementById('epds-result-area').style.display='none';
+  document.getElementById('epds-hist-area').style.display=tab==='hist'?'block':'none';
+  if(tab==='hist') renderEpdsHist();
+}
+
+function renderEpdsQuestions(){
+  const el=document.getElementById('epds-questions');
+  el.innerHTML=EPDS_QS.map((q,i)=>`
+    <div class="epds-q-card" id="epds-qcard-${i}">
+      <div class="epds-q-num">質問 ${q.num}${q.num===10?'　⚠️ 重要':''}</div>
+      <div class="epds-q-text">過去7日間に—<br>${q.text}</div>
+      <div class="epds-opts">
+        ${q.opts.map((opt,j)=>`
+          <button class="epds-opt" id="epds-opt-${i}-${j}" onclick="selectEpdsOpt(${i},${j})">
+            <span class="epds-score">${q.scores[j]}点</span>
+            <span>${opt}</span>
+          </button>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function selectEpdsOpt(qIdx,optIdx){
+  epdsAnswers[qIdx]=optIdx;
+  // ボタン表示更新
+  EPDS_QS[qIdx].opts.forEach((_,j)=>{
+    document.getElementById(`epds-opt-${qIdx}-${j}`)?.classList.toggle('selected',j===optIdx);
+  });
+  // カード枠をリセット
+  const card=document.getElementById(`epds-qcard-${qIdx}`);
+  if(card) card.style.borderColor='';
+}
+
+function calcEpds(){
+  const name=document.getElementById('epds-patient').value.trim();
+  if(!name){ alert('対象者名を入力してください'); return; }
+
+  // 未回答チェック
+  const unanswered=epdsAnswers.map((a,i)=>a===null?i+1:null).filter(Boolean);
+  if(unanswered.length>0){
+    // 未回答カードを赤枠で強調
+    unanswered.forEach(num=>{
+      const card=document.getElementById(`epds-qcard-${num-1}`);
+      if(card) card.style.borderColor='#D85A30';
+    });
+    alert(`質問 ${unanswered.join('、')} が未回答です。`);
+    document.getElementById(`epds-qcard-${unanswered[0]-1}`)?.scrollIntoView({behavior:'smooth'});
+    return;
+  }
+
+  // スコア計算
+  const scores=epdsAnswers.map((optIdx,i)=>EPDS_QS[i].scores[optIdx]);
+  const total=scores.reduce((a,b)=>a+b,0);
+  const q10score=scores[9];
+
+  // 判定
+  let judgeClass,judgeText,judgeMsg;
+  if(q10score>=1){
+    judgeClass='crisis';
+    judgeText='⚠️ 自傷念慮あり — 個別対応必須';
+    judgeMsg='質問10に得点があります。自傷念慮の可能性があるため、必ず個別に丁寧な確認を行い、必要に応じて精神科・産婦人科への緊急相談を検討してください。';
+  } else if(total>=13){
+    judgeClass='high';
+    judgeText='産後うつの可能性が高い（要専門的支援）';
+    judgeMsg='13点以上は産後うつの可能性が高いと判断されます。産婦人科・精神科・保健師等への相談を積極的に勧めてください。訪問頻度の見直しも検討してください。';
+  } else if(total>=9){
+    judgeClass='mid';
+    judgeText='産後うつの可能性あり（要観察・支援継続）';
+    judgeMsg='9点以上はカットオフ値を超えており、産後うつのリスクがあります。引き続き訪問時の精神状態の観察と支援を継続してください。次回のEPDS再評価を計画してください。';
+  } else {
+    judgeClass='low';
+    judgeText='産後うつの可能性は低い（継続観察）';
+    judgeMsg='現時点では産後うつの可能性は低いと判断されます。引き続き訪問時の観察を継続し、状態変化があれば再評価を行ってください。';
+  }
+
+  // 結果表示
+  document.getElementById('epds-score-num').textContent=total;
+  const judgeEl=document.getElementById('epds-judge-label');
+  judgeEl.className='epds-judge '+judgeClass;
+  judgeEl.textContent=judgeText;
+  document.getElementById('epds-judge-msg').textContent=judgeMsg;
+
+  // 各項目スコア
+  document.getElementById('epds-detail').innerHTML=EPDS_QS.map((q,i)=>`
+    <div class="epds-detail-row">
+      <div class="epds-detail-q">Q${q.num}. ${q.text.slice(0,22)}…</div>
+      <div class="epds-detail-s ${scores[i]>=2?'warn':''}">${scores[i]}点</div>
+    </div>`).join('');
+
+  // 記録テキスト生成
+  const date=document.getElementById('epds-date').value;
+  const recordText=buildEpdsRecordText(name,date,total,scores,judgeText,q10score);
+  document.getElementById('epds-record-text').textContent=recordText;
+
+  // 現在の結果を一時保存
+  window._epdsTemp={name,date,total,scores,judgeText,judgeClass,q10score,recordText};
+
+  document.getElementById('epds-input-area').style.display='none';
+  document.getElementById('epds-result-area').style.display='block';
+  document.getElementById('epds-cmsg').textContent='';
+  window.scrollTo(0,0);
+}
+
+function buildEpdsRecordText(name,date,total,scores,judgeText,q10score){
+  const highItems=EPDS_QS.filter((_,i)=>scores[i]>=2).map(q=>`Q${q.num}`);
+  let t=`EPDS（エジンバラ産後うつ病質問票）実施。\n`;
+  t+=`実施日：${date}　対象者：${name} 様\n`;
+  t+=`合計スコア：${total}点 / 30点満点\n`;
+  t+=`判定：${judgeText}\n`;
+  if(highItems.length>0) t+=`高得点項目：${highItems.join('・')}（各2点以上）\n`;
+  if(q10score>=1) t+=`⚠️ 質問10（自傷念慮）に得点あり（${q10score}点）。個別確認・対応を実施すること。\n`;
+  t+=`引き続き精神状態の観察と支援を継続する。`;
+  return t;
+}
+
+function cpEpds(){
+  copyText(document.getElementById('epds-record-text').textContent,'epds-cmsg');
+}
+
+function saveEpdsAndReset(){
+  const tmp=window._epdsTemp;
+  if(!tmp)return;
+  const recs=loadEpdsRecords();
+  recs.push({
+    id:Date.now()+'',
+    name:tmp.name, date:tmp.date,
+    total:tmp.total, scores:tmp.scores,
+    judgeText:tmp.judgeText, judgeClass:tmp.judgeClass,
+    q10:tmp.q10score, recordText:tmp.recordText,
+    createdAt:new Date().toISOString()
+  });
+  saveEpdsRecords(recs);
+  savePatient(tmp.name);
+  // リセット
+  epdsAnswers.fill(null);
+  document.getElementById('epds-patient').value='';
+  renderEpdsQuestions();
+  document.getElementById('epds-result-area').style.display='none';
+  document.getElementById('epds-input-area').style.display='block';
+  window._epdsTemp=null;
+  window.scrollTo(0,0);
+}
+
+// 患者名サジェスト（EPDS用）
+let epdsIdx=-1;
+function onEpdsPatientInput(){
+  const val=document.getElementById('epds-patient').value.trim();
+  const all=loadPatients();
+  const matched=val?all.filter(n=>n.includes(val)):all;
+  renderEpdsSuggest(matched);
+}
+function renderEpdsSuggest(list){
+  const el=document.getElementById('epds-suggest');
+  if(!list.length){el.style.display='none';return;}
+  el.innerHTML=list.map((n,i)=>`<div class="suggest-item" data-idx="${i}" onclick="pickEpdsSuggest('${n.replace(/'/g,"\\'")}')"> ${n}</div>`).join('');
+  el.style.display='block'; epdsIdx=-1;
+}
+function pickEpdsSuggest(name){
+  document.getElementById('epds-patient').value=name;
+  document.getElementById('epds-suggest').style.display='none';
+}
+function onEpdsKeydown(e){
+  const el=document.getElementById('epds-suggest');
+  const items=el.querySelectorAll('.suggest-item');
+  if(!items.length)return;
+  if(e.key==='ArrowDown'){e.preventDefault();epdsIdx=Math.min(epdsIdx+1,items.length-1);items.forEach((it,i)=>it.classList.toggle('active',i===epdsIdx));}
+  else if(e.key==='ArrowUp'){e.preventDefault();epdsIdx=Math.max(epdsIdx-1,0);items.forEach((it,i)=>it.classList.toggle('active',i===epdsIdx));}
+  else if(e.key==='Enter'&&epdsIdx>=0){e.preventDefault();pickEpdsSuggest(items[epdsIdx].textContent.trim());}
+  else if(e.key==='Escape'){el.style.display='none';}
+}
+
+// 履歴表示
+function renderEpdsHist(){
+  const filter=document.getElementById('epds-hist-filter')?.value.trim()||'';
+  let recs=loadEpdsRecords().sort((a,b)=>b.date.localeCompare(a.date));
+  if(filter) recs=recs.filter(r=>r.name.includes(filter));
+  const el=document.getElementById('epds-hist-list');
+  if(!recs.length){el.innerHTML='<div class="empty-msg">記録がありません</div>';return;}
+
+  // 人別にグループ化して推移グラフを作成
+  const byName={};
+  recs.forEach(r=>{if(!byName[r.name])byName[r.name]=[];byName[r.name].push(r);});
+
+  el.innerHTML=Object.entries(byName).map(([name,rs])=>{
+    // 最新
+    const latest=rs[0];
+    const judgeColor={low:'#E6F7F0',mid:'#FFF8E0',high:'#FAECE7',crisis:'#F5E0E0'}[latest.judgeClass]||'#F7F6F2';
+    const judgeTextColor={low:'#1d6e4a',mid:'#7a5a00',high:'#7a1a00',crisis:'#5a0000'}[latest.judgeClass]||'#444';
+
+    // 推移バー（最大6回分）
+    const trendRecs=[...rs].reverse().slice(-6);
+    const maxScore=30;
+    const barMaxH=40;
+    const trendHtml=trendRecs.map(r=>{
+      const h=Math.max(4,Math.round((r.total/maxScore)*barMaxH));
+      const col=r.judgeClass==='crisis'?'#D85A30':r.judgeClass==='high'?'#E06B9A':r.judgeClass==='mid'?'#F5B800':'#3BAA7A';
+      return `<div style="display:flex;flex-direction:column;align-items:center;">
+        <div style="height:${h}px;width:18px;background:${col};border-radius:3px 3px 0 0;" title="${r.total}点"></div>
+        <div style="font-size:9px;color:#888;margin-top:2px;">${r.date.slice(5).replace('-','/')}</div>
+      </div>`;
+    }).join('');
+
+    return `<div class="epds-hist-card" onclick="showEpdsDetail('${latest.id}')">
+      <div class="epds-hist-top">
+        <span class="epds-hist-name">${name} 様</span>
+        <span class="epds-hist-date">${latest.date}（計${rs.length}回）</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;">
+        <div>
+          <div class="epds-hist-score" style="color:${judgeTextColor};">${latest.total}<span style="font-size:12px;font-weight:400;">点</span></div>
+        </div>
+        <div class="epds-hist-judge" style="background:${judgeColor};color:${judgeTextColor};">${latest.judgeText}</div>
+      </div>
+      ${trendRecs.length>1?`<div style="font-size:10px;color:#888780;margin-bottom:4px;">スコア推移</div>
+      <div style="display:flex;align-items:flex-end;gap:4px;">${trendHtml}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+function showEpdsDetail(id){
+  const rec=loadEpdsRecords().find(r=>r.id===id);
+  if(!rec)return;
+  alert(`${rec.name} 様\n${rec.date}\nスコア：${rec.total}点\n${rec.judgeText}\n\n${rec.recordText}`);
+}
+
+// ===== 経営管理 =====
+const KEIEI_KEY='tsubasa_keiei_v1';
+
+const ACCOUNTS={
+  '現金':              'asset',
+  '普通預金':          'asset',
+  '売掛金（未収金）':  'asset',
+  '未払費用':          'liability',
+  '預り金（源泉税等）':'liability',
+  '社会保険料預り金':  'liability',
+  '訪問看護療養費（介護保険）':'revenue',
+  '訪問看護料（医療保険）':    'revenue',
+  '自費収入':          'revenue',
+  '雑収入':            'revenue',
+  '給与':              'expense',
+  '賞与':              'expense',
+  '法定福利費':        'expense',
+  '交通費・ガソリン代':'expense',
+  '消耗品費':          'expense',
+  '医療材料費':        'expense',
+  '通信費':            'expense',
+  '地代家賃':          'expense',
+  'リース料（車両等）':'expense',
+  '研修費・図書費':    'expense',
+  '福利厚生費':        'expense',
+  '租税公課':          'expense',
+  '損害保険料':        'expense',
+  '雑費':              'expense',
+};
+
+const ACC_TYPE_LABEL={asset:'資産',liability:'負債',revenue:'収益',expense:'費用'};
+
+function loadJournals(){try{return JSON.parse(localStorage.getItem(KEIEI_KEY)||'[]');}catch(e){return[];}}
+function saveJournals(arr){localStorage.setItem(KEIEI_KEY,JSON.stringify(arr));}
+
+function keieiMonthOptions(){
+  const opts=[];
+  for(let m=4;m<=12;m++) opts.push(`2026-${String(m).padStart(2,'0')}`);
+  for(let m=1;m<=3;m++)  opts.push(`2027-${String(m).padStart(2,'0')}`);
+  return opts;
+}
+
+function showKeiei(){
+  // 日付初期化
+  const d=new Date();
+  document.getElementById('jnl-date').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+
+  // 勘定科目セレクト生成
+  const accOpts='<option value="">科目を選択してください</option>'+
+    Object.entries(ACCOUNTS).map(([name,type])=>
+      `<option value="${name}">${name}（${ACC_TYPE_LABEL[type]}）</option>`
+    ).join('');
+  document.getElementById('jnl-debit').innerHTML=accOpts;
+  document.getElementById('jnl-credit').innerHTML=accOpts;
+
+  // 月選択肢生成
+  const now=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  const mOpts=keieiMonthOptions().map(m=>{
+    const [y,mo]=m.split('-');
+    return `<option value="${m}"${m===now?' selected':''}>${y}年${parseInt(mo)}月</option>`;
+  }).join('');
+  document.getElementById('jnl-month-sel').innerHTML=mOpts;
+  document.getElementById('pl-month-sel').innerHTML=mOpts;
+
+  switchKeieiTab('input');
+  showScreen('keiei');
+}
+
+function switchKeieiTab(tab){
+  ['input','list','pl'].forEach(t=>{
+    document.getElementById('keiei-tab-'+t).classList.toggle('on',t===tab);
+    document.getElementById('keiei-area-'+t).style.display=t===tab?'block':'none';
+  });
+  if(tab==='list') renderJournalList();
+  if(tab==='pl')   renderPL();
+}
+
+function saveJournalEntry(){
+  const date=document.getElementById('jnl-date').value;
+  const debit=document.getElementById('jnl-debit').value;
+  const credit=document.getElementById('jnl-credit').value;
+  const amountRaw=document.getElementById('jnl-amount').value;
+  const memo=document.getElementById('jnl-memo').value.trim();
+
+  if(!date||!debit||!credit||!amountRaw){alert('日付・借方・貸方・金額を入力してください');return;}
+  const amount=parseInt(amountRaw,10);
+  if(isNaN(amount)||amount<=0){alert('正しい金額を入力してください');return;}
+  if(debit===credit){alert('借方と貸方に同じ科目は選択できません');return;}
+
+  const journals=loadJournals();
+  journals.push({id:Date.now()+'',date,debit,credit,amount,memo,createdAt:new Date().toISOString()});
+  saveJournals(journals);
+
+  document.getElementById('jnl-debit').value='';
+  document.getElementById('jnl-credit').value='';
+  document.getElementById('jnl-amount').value='';
+  document.getElementById('jnl-memo').value='';
+
+  // 入力後に仕訳帳タブへ切り替え
+  switchKeieiTab('list');
+  // 保存した月を選択
+  const mo=date.slice(0,7);
+  if(document.getElementById('jnl-month-sel').querySelector(`option[value="${mo}"]`)){
+    document.getElementById('jnl-month-sel').value=mo;
+  }
+  renderJournalList();
+}
+
+function renderJournalList(){
+  const month=document.getElementById('jnl-month-sel').value;
+  const entries=loadJournals().filter(j=>j.date.startsWith(month)).sort((a,b)=>a.date.localeCompare(b.date));
+  const el=document.getElementById('jnl-list-content');
+  if(!entries.length){el.innerHTML='<div class="empty-msg">この月の仕訳はありません</div>';return;}
+
+  const fmt=n=>n.toLocaleString('ja-JP');
+  el.innerHTML=entries.map(j=>`
+    <div class="jnl-card">
+      <div class="jnl-top">
+        <span class="jnl-date">${j.date}</span>
+        <span class="jnl-amt">${fmt(j.amount)} 円</span>
+      </div>
+      <div class="jnl-entry">
+        <span class="acc-badge ${ACCOUNTS[j.debit]||'asset'}">${j.debit}</span>
+        <span class="jnl-sep">／</span>
+        <span class="acc-badge ${ACCOUNTS[j.credit]||'asset'}">${j.credit}</span>
+      </div>
+      ${j.memo?`<div class="jnl-memo-txt">📝 ${j.memo}</div>`:''}
+      <button onclick="deleteJournal('${j.id}')" style="margin-top:7px;padding:3px 10px;border-radius:6px;border:1px solid #D85A30;background:#fff;color:#D85A30;font-size:11px;cursor:pointer;font-family:inherit;">削除</button>
+    </div>`).join('');
+}
+
+function deleteJournal(id){
+  if(!confirm('この仕訳を削除しますか？'))return;
+  saveJournals(loadJournals().filter(j=>j.id!==id));
+  renderJournalList();
+}
+
+function renderPL(){
+  const month=document.getElementById('pl-month-sel').value;
+  const entries=loadJournals().filter(j=>j.date.startsWith(month));
+
+  const revenueMap={}, expenseMap={};
+  entries.forEach(j=>{
+    if(ACCOUNTS[j.credit]==='revenue') revenueMap[j.credit]=(revenueMap[j.credit]||0)+j.amount;
+    if(ACCOUNTS[j.debit]==='expense')  expenseMap[j.debit] =(expenseMap[j.debit] ||0)+j.amount;
+  });
+
+  const totalRevenue=Object.values(revenueMap).reduce((a,b)=>a+b,0);
+  const totalExpense=Object.values(expenseMap).reduce((a,b)=>a+b,0);
+  const netIncome=totalRevenue-totalExpense;
+  const margin=totalRevenue>0?Math.round(netIncome/totalRevenue*100):0;
+  const fmt=n=>n.toLocaleString('ja-JP');
+  const [y,m]=month.split('-');
+
+  document.getElementById('pl-content').innerHTML=`
+    <div style="font-size:12px;color:#888780;margin-bottom:0.7rem;">${y}年${parseInt(m)}月 損益計算書</div>
+
+    <div class="summary-kpi">
+      <div class="kpi-card">
+        <div class="kpi-label">売上合計</div>
+        <div class="kpi-value kv-green">${fmt(totalRevenue)}<span style="font-size:10px;font-weight:400;"> 円</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">費用合計</div>
+        <div class="kpi-value kv-red">${fmt(totalExpense)}<span style="font-size:10px;font-weight:400;"> 円</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">当月損益</div>
+        <div class="kpi-value ${netIncome>=0?'kv-blue':'kv-red'}">${netIncome>=0?'+':''}${fmt(netIncome)}<span style="font-size:10px;font-weight:400;"> 円</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">利益率</div>
+        <div class="kpi-value ${margin>=0?'kv-blue':'kv-red'}">${margin}<span style="font-size:10px;font-weight:400;"> %</span></div>
+      </div>
+    </div>
+
+    <div class="pl-section">
+      <div class="pl-sec-title" style="background:#E6F7F0;color:#1d6e4a;">収益</div>
+      ${Object.keys(revenueMap).length
+        ? Object.entries(revenueMap).map(([k,v])=>`<div class="pl-row"><span class="pl-row-name">${k}</span><span class="pl-row-amt" style="color:#1d6e4a;">${fmt(v)} 円</span></div>`).join('')
+        : '<div style="font-size:12px;color:#bbb;padding:6px 0;">計上なし</div>'}
+      <div class="pl-subtotal" style="background:#E6F7F0;color:#1d6e4a;"><span>収益合計</span><span>${fmt(totalRevenue)} 円</span></div>
+    </div>
+
+    <div class="pl-section">
+      <div class="pl-sec-title" style="background:#FAECE7;color:#7a1a00;">費用</div>
+      ${Object.keys(expenseMap).length
+        ? Object.entries(expenseMap).map(([k,v])=>`<div class="pl-row"><span class="pl-row-name">${k}</span><span class="pl-row-amt" style="color:#D85A30;">${fmt(v)} 円</span></div>`).join('')
+        : '<div style="font-size:12px;color:#bbb;padding:6px 0;">計上なし</div>'}
+      <div class="pl-subtotal" style="background:#FAECE7;color:#7a1a00;"><span>費用合計</span><span>${fmt(totalExpense)} 円</span></div>
+    </div>
+
+    <div class="pl-total-row ${netIncome>=0?'profit':'loss'}">
+      <span>${netIncome>=0?'当月利益':'当月損失'}</span>
+      <span>${netIncome>=0?'+':''}${fmt(netIncome)} 円</span>
+    </div>`;
+}
+</script>
+</body>
+</html>
