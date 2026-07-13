@@ -59,6 +59,45 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku
 .pd.done-teal{background:#009688;}.pd.active-teal{background:#00796B;}
 .btn-n.teal{background:#009688;}
 .rec-domain.rd-rehab{background:#E0F2F1;color:#00695C;}
+/* 音声入力 フローティングボタン */
+.float-mic{position:fixed;bottom:24px;right:18px;z-index:50;width:54px;height:54px;border-radius:50%;border:none;background:#E8873A;color:#fff;font-size:24px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,0.18);display:none;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;transition:background 0.2s;}
+.float-mic.visible{display:flex;}
+.float-mic.recording{background:#D85A30;animation:mic-pulse 0.8s infinite alternate;}
+@keyframes mic-pulse{from{box-shadow:0 0 0 0 rgba(216,90,48,0.4);}to{box-shadow:0 0 0 10px rgba(216,90,48,0);}}
+.float-mic-label{position:fixed;bottom:82px;right:14px;z-index:50;background:rgba(0,0,0,0.65);color:#fff;font-size:11px;padding:4px 9px;border-radius:8px;display:none;pointer-events:none;}
+.float-mic-label.visible{display:block;}
+/* 音声解析カード（結果画面） */
+.voice-card{background:#FFF8F2;border-radius:14px;padding:1rem;margin-bottom:0.85rem;border:1.5px solid #F5C89A;display:none;}
+.voice-card.has-text{display:block;}
+.voice-card-label{font-size:11px;color:#c96a1a;font-weight:700;margin-bottom:8px;}
+.voice-parsed-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.voice-parsed-key{font-size:11px;color:#888;width:70px;flex-shrink:0;}
+.voice-parsed-val{flex:1;padding:5px 8px;border-radius:7px;border:1px solid #F5C89A;background:#fff;font-size:13px;font-family:inherit;}
+.voice-parsed-val:focus{outline:none;border-color:#E8873A;}
+.voice-textarea{width:100%;min-height:48px;padding:7px 10px;border-radius:9px;border:1px solid #e8e4dc;background:#FAFAF8;font-size:11px;font-family:inherit;line-height:1.7;resize:vertical;color:#888;}
+.voice-textarea:focus{outline:none;border-color:#E8873A;}
+
+/* 月次書類ボタン */
+.doc-card-btn{flex:1;padding:10px 8px;border-radius:11px;border:none;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:opacity 0.1s;}
+.doc-card-btn:active{opacity:0.75;}
+.report-btn{background:#E8873A;color:#fff;}
+.plan-btn{background:#5B9BD5;color:#fff;}
+
+/* 経費メモ */
+.keihi-cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:0.85rem;}
+.keihi-cat-btn{padding:8px 4px;border-radius:9px;border:1.5px solid #D3D1C7;background:#fff;font-size:12px;cursor:pointer;font-family:inherit;text-align:center;-webkit-tap-highlight-color:transparent;}
+.keihi-cat-btn:active{opacity:0.75;}
+.keihi-cat-btn.on{border-color:#2563EB;background:#EFF6FF;color:#1d4ed8;font-weight:700;}
+.keihi-row{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:9px 11px;margin-bottom:6px;border:0.5px solid #e0ded8;}
+.keihi-row-date{font-size:11px;color:#888780;white-space:nowrap;}
+.keihi-row-cat{font-size:11px;background:#EFF6FF;color:#1d4ed8;border-radius:6px;padding:2px 7px;white-space:nowrap;}
+.keihi-row-memo{flex:1;font-size:12px;color:#444;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.keihi-row-amt{font-size:14px;font-weight:700;color:#1a1a18;white-space:nowrap;}
+.keihi-row-del{background:none;border:none;color:#ccc;font-size:16px;cursor:pointer;padding:0 2px;}
+.keihi-total{background:#1d4ed8;color:#fff;border-radius:10px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;}
+.keihi-total-label{font-size:12px;}
+.keihi-total-amt{font-size:20px;font-weight:800;}
+
 .bi-score-panel{background:#E0F2F1;border:1.5px solid #009688;border-radius:12px;padding:10px 14px;margin-bottom:0.85rem;display:flex;align-items:center;justify-content:space-between;}
 .bi-total-num{font-size:36px;font-weight:800;color:#009688;line-height:1;}
 .bi-total-unit{font-size:11px;color:#00695C;}
@@ -300,12 +339,15 @@ textarea:focus{outline:none;border-color:#E8873A;}
     <button class="hnav-btn" onclick="showHistScreen()">記録</button>
     <button class="hnav-btn" onclick="showMonthScreen()">月次</button>
     <button class="hnav-btn" onclick="showPatientListScreen()">患者</button>
-    <button class="hnav-btn" onclick="showPlanScreen()">計画書</button>
     <button class="hnav-btn" style="background:rgba(232,135,186,0.35);" onclick="showEpdsScreen()">EPDS</button>
     <button class="hnav-btn" style="background:rgba(0,150,136,0.35);" onclick="startDomainNav('rehab')">リハ</button>
-    <button class="hnav-btn" style="background:rgba(37,99,235,0.4);" onclick="showKeiei()">経営</button>
+    <button class="hnav-btn" style="background:rgba(37,99,235,0.4);" onclick="showKeihi()">経費</button>
   </div>
 </div>
+
+<!-- フローティング音声ボタン -->
+<button class="float-mic" id="float-mic" onclick="toggleVoice()">🎤</button>
+<div class="float-mic-label" id="float-mic-label">タップで停止</div>
 
 <div class="app">
 
@@ -349,6 +391,15 @@ textarea:focus{outline:none;border-color:#E8873A;}
     </div>
   </div>
   <button class="hist-btn" onclick="showHistScreen()">📋 過去の記録を見る</button>
+
+  <div class="card" style="margin-top:0.85rem;">
+    <div class="q" style="margin-bottom:0.6rem;">📄 月次書類</div>
+    <p style="font-size:11px;color:#888780;margin-bottom:0.7rem;">月末の報告書・翌月の計画書をカイポケ用テキストで出力</p>
+    <div style="display:flex;gap:8px;">
+      <button class="doc-card-btn report-btn" onclick="showMonthThenReport()">📋 報告書作成</button>
+      <button class="doc-card-btn plan-btn" onclick="showPlanScreen()">📅 訪問看護計画書</button>
+    </div>
+  </div>
 </div>
 
 <!-- ========== 介護 ========== -->
@@ -1020,8 +1071,14 @@ textarea:focus{outline:none;border-color:#E8873A;}
   </div>
   <div class="result-card"><div class="rl">観察記録（カイポケ貼り付け用）</div><div class="rt" id="rt"></div></div>
   <div class="result-card" id="rt-bi-card" style="display:none;"><div class="rl">【別添】バーセルインデックス評価表</div><div class="rt" id="rt-bi" style="font-family:monospace;font-size:12px;"></div></div>
+  <div class="voice-card" id="voice-card">
+    <div class="voice-card-label">🎤 音声解析結果（修正してからコピーしてください）</div>
+    <div id="voice-parsed-rows" style="margin-bottom:8px;"></div>
+    <div style="font-size:11px;color:#aaa;margin-bottom:4px;">▼ 録音原文</div>
+    <textarea class="voice-textarea" id="voice-result-text" placeholder="音声入力の内容がここに表示されます" style="min-height:50px;font-size:11px;color:#888;"></textarea>
+  </div>
   <div class="copied-msg" id="cmsg"></div>
-  <button class="cbtn" onclick="cp()">記録をコピー</button>
+  <button class="cbtn" onclick="cp()">記録をコピー（音声解析も含む）</button>
   <button class="cbtn" id="cbtn-bi" onclick="cpBi()" style="display:none;border-color:#009688;color:#00695C;">BI別添をコピー</button>
   <button class="rbtn" onclick="saveAndRestart()">保存して次の訪問へ</button>
   <button class="rbtn" onclick="showScreen('top')">保存せずトップへ</button>
@@ -1421,68 +1478,37 @@ textarea:focus{outline:none;border-color:#E8873A;}
 </div>
 
 
-<!-- ========== 経営管理 ========== -->
+<!-- ========== 経費メモ ========== -->
 <div class="screen" id="sc-keiei">
-  <div class="keiei-header">
-    <h3>💼 経営管理</h3>
-    <p>訪問看護ステーション 翼 — 2026年4月期（第3期）</p>
-    <p>2026年4月 〜 2027年3月</p>
-  </div>
+  <div class="hist-header"><h2>💴 経費メモ</h2></div>
 
-  <div class="keiei-tab">
-    <button class="keiei-tab-btn on" id="keiei-tab-input" onclick="switchKeieiTab('input')">仕訳入力</button>
-    <button class="keiei-tab-btn" id="keiei-tab-list" onclick="switchKeieiTab('list')">仕訳帳</button>
-    <button class="keiei-tab-btn" id="keiei-tab-pl" onclick="switchKeieiTab('pl')">月次損益</button>
-  </div>
-
-  <!-- 仕訳入力エリア -->
-  <div id="keiei-area-input">
-    <div class="card">
-      <div class="q">仕訳入力</div>
-      <div class="keiei-field">
-        <label class="keiei-label">日付</label>
-        <input type="date" class="keiei-input" id="jnl-date">
-      </div>
-      <div class="keiei-field">
-        <label class="keiei-label">借方科目　（費用の発生 / 資産の増加）</label>
-        <select class="keiei-sel" id="jnl-debit"></select>
-      </div>
-      <div class="keiei-field">
-        <label class="keiei-label">貸方科目　（収益の発生 / 資産の減少 / 負債の増加）</label>
-        <select class="keiei-sel" id="jnl-credit"></select>
-      </div>
-      <div class="keiei-field">
-        <label class="keiei-label">金額（円）</label>
-        <input type="number" class="keiei-input" id="jnl-amount" placeholder="例: 500000" min="1">
-      </div>
-      <div class="keiei-field">
-        <label class="keiei-label">摘要（任意）</label>
-        <input type="text" class="keiei-input" id="jnl-memo" placeholder="例: 4月分介護報酬入金">
-      </div>
-      <button class="keiei-btn" onclick="saveJournalEntry()">仕訳を保存する</button>
+  <div class="card">
+    <div class="q">カテゴリ</div>
+    <div class="keihi-cat-grid" id="keihi-cat-grid">
+      <button class="keihi-cat-btn on" onclick="selKeihi(this,'交通費')">🚗 交通費</button>
+      <button class="keihi-cat-btn" onclick="selKeihi(this,'消耗品')">🛒 消耗品</button>
+      <button class="keihi-cat-btn" onclick="selKeihi(this,'通信費')">📱 通信費</button>
+      <button class="keihi-cat-btn" onclick="selKeihi(this,'食費・接待')">🍱 食費・接待</button>
+      <button class="keihi-cat-btn" onclick="selKeihi(this,'医療材料')">💊 医療材料</button>
+      <button class="keihi-cat-btn" onclick="selKeihi(this,'その他')">📌 その他</button>
     </div>
-
-    <div class="hint-card">
-      <div style="font-weight:700;color:#2563EB;margin-bottom:6px;">仕訳の入力例</div>
-      <div>💰 介護報酬入金<br>　借：<b>普通預金</b> ／ 貸：<b>訪問看護療養費（介護保険）</b></div>
-      <div>💰 医療報酬入金<br>　借：<b>普通預金</b> ／ 貸：<b>訪問看護料（医療保険）</b></div>
-      <div>👤 給与支払い<br>　借：<b>給与</b> ／ 貸：<b>普通預金</b></div>
-      <div>🚗 交通費精算<br>　借：<b>交通費・ガソリン代</b> ／ 貸：<b>現金</b></div>
-      <div>🏠 家賃支払い<br>　借：<b>地代家賃</b> ／ 貸：<b>普通預金</b></div>
-    </div>
+    <div class="q" style="margin-top:4px;">日付</div>
+    <input type="date" class="date-input" id="keihi-date" style="margin-bottom:8px;">
+    <div class="q">金額（円）</div>
+    <input type="number" class="patient-input" id="keihi-amount" placeholder="例: 1500" min="1" style="margin-bottom:8px;">
+    <div class="q">メモ（任意）</div>
+    <input type="text" class="patient-input" id="keihi-memo" placeholder="例: ガソリン代" style="margin-bottom:12px;">
+    <button class="save-btn" onclick="saveKeihi()">経費を記録する</button>
   </div>
 
-  <!-- 仕訳帳エリア -->
-  <div id="keiei-area-list" style="display:none;">
-    <select class="keiei-sel" id="jnl-month-sel" onchange="renderJournalList()"></select>
-    <div id="jnl-list-content"></div>
+  <div class="month-picker">
+    <select id="keihi-month-sel" onchange="renderKeihi()"></select>
   </div>
-
-  <!-- 月次損益エリア -->
-  <div id="keiei-area-pl" style="display:none;">
-    <select class="keiei-sel" id="pl-month-sel" onchange="renderPL()"></select>
-    <div id="pl-content"></div>
+  <div id="keihi-total-bar" style="display:none;" class="keihi-total">
+    <span class="keihi-total-label">月合計</span>
+    <span class="keihi-total-amt" id="keihi-total-amt">¥0</span>
   </div>
+  <div id="keihi-list"></div>
 </div>
 
 </div>
@@ -1504,11 +1530,13 @@ function savePatient(name){
 }
 
 // ===== 画面 =====
+const MIC_SCREENS=['elder','mother','child','medical','psych','rehab'];
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById('sc-'+id).classList.add('active');
   window.scrollTo(0,0);
   if(id==='top') hideSuggest();
+  setFloatMic(MIC_SCREENS.includes(id));
 }
 
 // ===== TOP初期化 =====
@@ -1594,6 +1622,7 @@ function startDomain(domain){
   if(!name){ alert('患者名を入力してください'); return; }
   currentDomain=domain;
   nvState[domain]=[];
+  voiceAccum=''; // 音声リセット
   resetDomainUI(domain);
   buildNvButtons('nv-'+domain,domain);
   renderProgressBar(domain);
@@ -1970,12 +1999,21 @@ function showResult(text,domain,biText){
     document.getElementById('prev-compare-txt').textContent='前回（'+recs[0].date+'）: '+recs[0].text.slice(0,80)+'…';
     document.getElementById('prev-compare').style.display='block';
   } else { document.getElementById('prev-compare').style.display='none'; }
+  // 音声解析・表示
+  const parsed=parseVoice(voiceAccum);
+  renderVoiceParsed(parsed, voiceAccum);
   showScreen('result');
   document.getElementById('cmsg').textContent='';
 }
 
 // ===== コピー =====
-function cp(){ copyText(currentText,'cmsg'); }
+function cp(){
+  const stateText=getVoiceStateText();
+  const extra=getVoiceParsedText();
+  const mainText=stateText?currentText+'\n'+stateText:currentText;
+  const combined=extra?mainText+'\n\n'+extra:mainText;
+  copyText(combined,'cmsg');
+}
 function cpBi(){ copyText(currentBiText,'cmsg'); }
 function cpDetail(){ copyText(document.querySelector('#detail-content .rt')?.textContent||'',''); }
 let reportAllText='';
@@ -2517,6 +2555,241 @@ ${nextVisitText}引き続き状態の変化に注意しながら、継続的な�
   document.getElementById('rcmsg').textContent='';
 }
 
+// ===== 音声解析 =====
+// 数値項目（別セクション表示）
+const VOICE_NUM_KEYS=['血圧','体温','脈拍','SpO2'];
+// 状態項目（本文に溶け込ませる）
+const VOICE_STATE_KEYS=['全身状態','食事','水分','排便','排尿','疼痛','浮腫'];
+
+function parseVoice(text){
+  const r={};
+  // 血圧
+  const bp=text.match(/血圧[がはで]?[約]?(\d{2,3})[のと\/・](\d{2,3})/);
+  if(bp) r['血圧']=bp[1]+'/'+bp[2]+'mmHg';
+  // 体温
+  const temp=text.match(/体温[がはで]?[約]?(\d{2})[\.．点](\d)/);
+  if(temp) r['体温']=temp[1]+'.'+temp[2]+'℃';
+  const temp2=text.match(/(\d{2})[\.．](\d)度/);
+  if(!r['体温']&&temp2) r['体温']=temp2[1]+'.'+temp2[2]+'℃';
+  // 脈拍
+  const hr=text.match(/(?:脈拍|脈)[がはで]?[約]?(\d{2,3})/);
+  if(hr) r['脈拍']=hr[1]+'回/分';
+  // SpO2
+  const spo=text.match(/(?:SpO2|酸素飽和度|サチュレーション|酸素)[がはで]?[約]?(\d{2,3})/);
+  if(spo) r['SpO2']=spo[1]+'%';
+  // 全身状態
+  if(text.match(/やや不安定/)) r['全身状態']='やや不安定';
+  else if(text.match(/不安定/)) r['全身状態']='不安定';
+  else if(text.match(/ほぼ安定/)) r['全身状態']='ほぼ安定';
+  else if(text.match(/安定|著変なし|変化なし/)) r['全身状態']='著変なし、安定';
+  // 食事
+  if(text.match(/全量/)) r['食事']='全量摂取';
+  else if(text.match(/半量|半分/)) r['食事']='半量摂取';
+  else if(text.match(/少量|少し/)) r['食事']='少量摂取';
+  else if(text.match(/摂取不良|食べ(?:られ|れ)な/)) r['食事']='摂取不良';
+  // 水分
+  if(text.match(/水分(?:良好|取れ|摂取)/)) r['水分']='水分摂取良好';
+  else if(text.match(/水分(?:不足|取れ(?:ない|てない)|摂れ(?:ない|てない))/)) r['水分']='水分摂取不足';
+  // 排便
+  if(text.match(/排便あり|便あり|便が出/)) r['排便']='排便あり';
+  else if(text.match(/便秘|排便なし|便なし/)) r['排便']='排便なし（便秘傾向）';
+  // 排尿
+  if(text.match(/排尿(?:良好|あり)|尿量(?:良好|正常)/)) r['排尿']='排尿良好';
+  else if(text.match(/尿量(?:減少|少ない)|排尿困難/)) r['排尿']='尿量減少';
+  // 疼痛
+  if(text.match(/痛みなし|疼痛なし/)) r['疼痛']='疼痛なし';
+  else if(text.match(/痛み(?:あり|がある|訴え)|疼痛/)) r['疼痛']='疼痛あり（訴えあり）';
+  // 浮腫
+  if(text.match(/浮腫あり|むくみあり/)) r['浮腫']='浮腫あり';
+  else if(text.match(/浮腫なし|むくみなし/)) r['浮腫']='浮腫なし';
+  return r;
+}
+
+// 状態項目→本文に追記する文章を生成
+function voiceStateToSentence(parsed){
+  const parts=VOICE_STATE_KEYS.filter(k=>parsed[k]).map(k=>parsed[k]);
+  return parts.length?parts.join('。')+'。':'';
+}
+
+function renderVoiceParsed(parsed, raw){
+  const vc=document.getElementById('voice-card');
+  const vr=document.getElementById('voice-result-text');
+  const rows=document.getElementById('voice-parsed-rows');
+  vr.value=raw;
+  if(!raw){vc.classList.remove('has-text');return;}
+  vc.classList.add('has-text');
+  const numKeys=VOICE_NUM_KEYS.filter(k=>parsed[k]);
+  const stateKeys=VOICE_STATE_KEYS.filter(k=>parsed[k]);
+  let html='';
+  if(stateKeys.length){
+    html+='<div style="font-size:11px;color:#c96a1a;font-weight:700;margin-bottom:4px;">▼ 本文に追加（状態系）</div>';
+    html+=stateKeys.map(k=>`<div class="voice-parsed-row"><span class="voice-parsed-key">${k}</span><input class="voice-parsed-val vp-state" id="vp-${k}" value="${parsed[k]}"></div>`).join('');
+  }
+  if(numKeys.length){
+    html+='<div style="font-size:11px;color:#888;font-weight:700;margin:8px 0 4px;">▼ 数値（別セクション）</div>';
+    html+=numKeys.map(k=>`<div class="voice-parsed-row"><span class="voice-parsed-key">${k}</span><input class="voice-parsed-val vp-num" id="vp-${k}" value="${parsed[k]}"></div>`).join('');
+  }
+  if(!html) html='<div style="font-size:12px;color:#aaa;margin-bottom:6px;">項目を自動検出できませんでした。録音原文を確認してください。</div>';
+  rows.innerHTML=html;
+}
+
+function getVoiceStateText(){
+  const inputs=document.querySelectorAll('input.vp-state');
+  const parts=[...inputs].map(i=>i.value.trim()).filter(Boolean);
+  return parts.length?parts.join('。')+'。':'';
+}
+
+function getVoiceNumText(){
+  const inputs=document.querySelectorAll('input.vp-num');
+  const parts=[...inputs].map(i=>{
+    const key=i.id.replace('vp-','');
+    return key+'：'+i.value.trim();
+  }).filter(s=>!s.endsWith('：'));
+  return parts.join('　');
+}
+
+function getVoiceParsedText(){
+  const raw=document.getElementById('voice-result-text').value.trim();
+  const num=getVoiceNumText();
+  let out='';
+  if(num) out+='【音声数値】\n'+num;
+  if(raw) out+=(out?'\n':'')+'【音声メモ（原文）】\n'+raw;
+  return out;
+}
+
+// ===== 音声入力 =====
+let micRecognition=null, voiceAccum='';
+
+function setFloatMic(show){
+  const btn=document.getElementById('float-mic');
+  if(show) btn.classList.add('visible'); else btn.classList.remove('visible');
+}
+
+function toggleVoice(){
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){
+    alert('このブラウザは音声入力に対応していません。\nChromeまたはSafariをお使いください。');
+    return;
+  }
+  if(micRecognition){micRecognition.stop();return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  micRecognition=new SR();
+  micRecognition.lang='ja-JP';
+  micRecognition.continuous=true;
+  micRecognition.interimResults=false;
+  const btn=document.getElementById('float-mic');
+  const lbl=document.getElementById('float-mic-label');
+  btn.classList.add('recording');
+  btn.textContent='⏹';
+  lbl.classList.add('visible');
+  micRecognition.onresult=e=>{
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal) voiceAccum+=(voiceAccum?'　':'')+e.results[i][0].transcript;
+    }
+  };
+  micRecognition.onend=()=>{
+    btn.classList.remove('recording');
+    btn.textContent='🎤';
+    lbl.classList.remove('visible');
+    micRecognition=null;
+  };
+  micRecognition.onerror=e=>{
+    btn.classList.remove('recording');
+    btn.textContent='🎤';
+    lbl.classList.remove('visible');
+    micRecognition=null;
+    if(e.error!=='aborted') alert('音声認識エラー: '+e.error);
+  };
+  micRecognition.start();
+}
+
+// ===== 月次→報告書ショートカット =====
+function showMonthThenReport(){
+  const recs=loadRecords();
+  const months=[...new Set(recs.map(r=>r.date.slice(0,7)))].sort((a,b)=>b.localeCompare(a));
+  if(!months.length){alert('記録がありません');return;}
+  const sel=document.getElementById('month-sel');
+  const mp=document.getElementById('sc-month');
+  // まず月次画面を表示してから最新月で報告書生成
+  showMonthScreen();
+  setTimeout(()=>showReport(),100);
+}
+
+// ===== 経費メモ =====
+const KEIHI_KEY='tsubasa_keihi_v1';
+let keihiCat='交通費';
+function loadKeihi(){try{return JSON.parse(localStorage.getItem(KEIHI_KEY)||'[]');}catch(e){return[];}}
+function saveKeihiData(arr){localStorage.setItem(KEIHI_KEY,JSON.stringify(arr));}
+
+function selKeihi(btn,cat){
+  document.querySelectorAll('.keihi-cat-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  keihiCat=cat;
+}
+
+function showKeihi(){
+  const d=new Date();
+  document.getElementById('keihi-date').value=d.getFullYear()+'-'+(String(d.getMonth()+1).padStart(2,'0'))+'-'+(String(d.getDate()).padStart(2,'0'));
+  document.getElementById('keihi-amount').value='';
+  document.getElementById('keihi-memo').value='';
+  // 月セレクト
+  const all=loadKeihi();
+  const months=[...new Set(all.map(k=>k.date.slice(0,7)))];
+  const thisMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  if(!months.includes(thisMonth))months.unshift(thisMonth);
+  months.sort((a,b)=>b.localeCompare(a));
+  const sel=document.getElementById('keihi-month-sel');
+  sel.innerHTML=months.map(m=>`<option value="${m}">${m.replace('-','年')}月</option>`).join('');
+  renderKeihi();
+  showScreen('keiei');
+}
+
+function saveKeihi(){
+  const date=document.getElementById('keihi-date').value;
+  const amount=parseInt(document.getElementById('keihi-amount').value);
+  const memo=document.getElementById('keihi-memo').value.trim();
+  if(!date||!amount||amount<1){alert('日付と金額を入力してください');return;}
+  const all=loadKeihi();
+  all.push({id:Date.now(),date,cat:keihiCat,amount,memo});
+  saveKeihiData(all);
+  document.getElementById('keihi-amount').value='';
+  document.getElementById('keihi-memo').value='';
+  // 月セレクトに追加
+  const month=date.slice(0,7);
+  const sel=document.getElementById('keihi-month-sel');
+  const opts=[...sel.options].map(o=>o.value);
+  if(!opts.includes(month)){
+    const opt=document.createElement('option');
+    opt.value=month;opt.textContent=month.replace('-','年')+'月';
+    sel.insertBefore(opt,sel.firstChild);
+  }
+  sel.value=month;
+  renderKeihi();
+}
+
+function renderKeihi(){
+  const month=document.getElementById('keihi-month-sel').value;
+  const all=loadKeihi().filter(k=>k.date.startsWith(month)).sort((a,b)=>b.date.localeCompare(a.date));
+  const total=all.reduce((s,k)=>s+k.amount,0);
+  const bar=document.getElementById('keihi-total-bar');
+  const list=document.getElementById('keihi-list');
+  if(!all.length){bar.style.display='none';list.innerHTML='<div class="empty-msg">この月の経費はありません</div>';return;}
+  bar.style.display='flex';
+  document.getElementById('keihi-total-amt').textContent='¥'+total.toLocaleString();
+  list.innerHTML=all.map(k=>`<div class="keihi-row">
+    <span class="keihi-row-date">${k.date.slice(5).replace('-','/')}</span>
+    <span class="keihi-row-cat">${k.cat}</span>
+    <span class="keihi-row-memo">${k.memo||'—'}</span>
+    <span class="keihi-row-amt">¥${k.amount.toLocaleString()}</span>
+    <button class="keihi-row-del" onclick="delKeihi(${k.id})">✕</button>
+  </div>`).join('');
+}
+
+function delKeihi(id){
+  if(!confirm('この経費を削除しますか？'))return;
+  saveKeihiData(loadKeihi().filter(k=>k.id!==id));
+  renderKeihi();
+}
+
 // ===== EPDS =====
 const EPDS_KEY='tsubasa_epds_v6';
 function loadEpdsRecords(){ try{ return JSON.parse(localStorage.getItem(EPDS_KEY)||'[]'); }catch(e){ return []; } }
@@ -2862,161 +3135,6 @@ function keieiMonthOptions(){
   return opts;
 }
 
-function showKeiei(){
-  // 日付初期化
-  const d=new Date();
-  document.getElementById('jnl-date').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-
-  // 勘定科目セレクト生成
-  const accOpts='<option value="">科目を選択してください</option>'+
-    Object.entries(ACCOUNTS).map(([name,type])=>
-      `<option value="${name}">${name}（${ACC_TYPE_LABEL[type]}）</option>`
-    ).join('');
-  document.getElementById('jnl-debit').innerHTML=accOpts;
-  document.getElementById('jnl-credit').innerHTML=accOpts;
-
-  // 月選択肢生成
-  const now=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-  const mOpts=keieiMonthOptions().map(m=>{
-    const [y,mo]=m.split('-');
-    return `<option value="${m}"${m===now?' selected':''}>${y}年${parseInt(mo)}月</option>`;
-  }).join('');
-  document.getElementById('jnl-month-sel').innerHTML=mOpts;
-  document.getElementById('pl-month-sel').innerHTML=mOpts;
-
-  switchKeieiTab('input');
-  showScreen('keiei');
-}
-
-function switchKeieiTab(tab){
-  ['input','list','pl'].forEach(t=>{
-    document.getElementById('keiei-tab-'+t).classList.toggle('on',t===tab);
-    document.getElementById('keiei-area-'+t).style.display=t===tab?'block':'none';
-  });
-  if(tab==='list') renderJournalList();
-  if(tab==='pl')   renderPL();
-}
-
-function saveJournalEntry(){
-  const date=document.getElementById('jnl-date').value;
-  const debit=document.getElementById('jnl-debit').value;
-  const credit=document.getElementById('jnl-credit').value;
-  const amountRaw=document.getElementById('jnl-amount').value;
-  const memo=document.getElementById('jnl-memo').value.trim();
-
-  if(!date||!debit||!credit||!amountRaw){alert('日付・借方・貸方・金額を入力してください');return;}
-  const amount=parseInt(amountRaw,10);
-  if(isNaN(amount)||amount<=0){alert('正しい金額を入力してください');return;}
-  if(debit===credit){alert('借方と貸方に同じ科目は選択できません');return;}
-
-  const journals=loadJournals();
-  journals.push({id:Date.now()+'',date,debit,credit,amount,memo,createdAt:new Date().toISOString()});
-  saveJournals(journals);
-
-  document.getElementById('jnl-debit').value='';
-  document.getElementById('jnl-credit').value='';
-  document.getElementById('jnl-amount').value='';
-  document.getElementById('jnl-memo').value='';
-
-  // 入力後に仕訳帳タブへ切り替え
-  switchKeieiTab('list');
-  // 保存した月を選択
-  const mo=date.slice(0,7);
-  if(document.getElementById('jnl-month-sel').querySelector(`option[value="${mo}"]`)){
-    document.getElementById('jnl-month-sel').value=mo;
-  }
-  renderJournalList();
-}
-
-function renderJournalList(){
-  const month=document.getElementById('jnl-month-sel').value;
-  const entries=loadJournals().filter(j=>j.date.startsWith(month)).sort((a,b)=>a.date.localeCompare(b.date));
-  const el=document.getElementById('jnl-list-content');
-  if(!entries.length){el.innerHTML='<div class="empty-msg">この月の仕訳はありません</div>';return;}
-
-  const fmt=n=>n.toLocaleString('ja-JP');
-  el.innerHTML=entries.map(j=>`
-    <div class="jnl-card">
-      <div class="jnl-top">
-        <span class="jnl-date">${j.date}</span>
-        <span class="jnl-amt">${fmt(j.amount)} 円</span>
-      </div>
-      <div class="jnl-entry">
-        <span class="acc-badge ${ACCOUNTS[j.debit]||'asset'}">${j.debit}</span>
-        <span class="jnl-sep">／</span>
-        <span class="acc-badge ${ACCOUNTS[j.credit]||'asset'}">${j.credit}</span>
-      </div>
-      ${j.memo?`<div class="jnl-memo-txt">📝 ${j.memo}</div>`:''}
-      <button onclick="deleteJournal('${j.id}')" style="margin-top:7px;padding:3px 10px;border-radius:6px;border:1px solid #D85A30;background:#fff;color:#D85A30;font-size:11px;cursor:pointer;font-family:inherit;">削除</button>
-    </div>`).join('');
-}
-
-function deleteJournal(id){
-  if(!confirm('この仕訳を削除しますか？'))return;
-  saveJournals(loadJournals().filter(j=>j.id!==id));
-  renderJournalList();
-}
-
-function renderPL(){
-  const month=document.getElementById('pl-month-sel').value;
-  const entries=loadJournals().filter(j=>j.date.startsWith(month));
-
-  const revenueMap={}, expenseMap={};
-  entries.forEach(j=>{
-    if(ACCOUNTS[j.credit]==='revenue') revenueMap[j.credit]=(revenueMap[j.credit]||0)+j.amount;
-    if(ACCOUNTS[j.debit]==='expense')  expenseMap[j.debit] =(expenseMap[j.debit] ||0)+j.amount;
-  });
-
-  const totalRevenue=Object.values(revenueMap).reduce((a,b)=>a+b,0);
-  const totalExpense=Object.values(expenseMap).reduce((a,b)=>a+b,0);
-  const netIncome=totalRevenue-totalExpense;
-  const margin=totalRevenue>0?Math.round(netIncome/totalRevenue*100):0;
-  const fmt=n=>n.toLocaleString('ja-JP');
-  const [y,m]=month.split('-');
-
-  document.getElementById('pl-content').innerHTML=`
-    <div style="font-size:12px;color:#888780;margin-bottom:0.7rem;">${y}年${parseInt(m)}月 損益計算書</div>
-
-    <div class="summary-kpi">
-      <div class="kpi-card">
-        <div class="kpi-label">売上合計</div>
-        <div class="kpi-value kv-green">${fmt(totalRevenue)}<span style="font-size:10px;font-weight:400;"> 円</span></div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">費用合計</div>
-        <div class="kpi-value kv-red">${fmt(totalExpense)}<span style="font-size:10px;font-weight:400;"> 円</span></div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">当月損益</div>
-        <div class="kpi-value ${netIncome>=0?'kv-blue':'kv-red'}">${netIncome>=0?'+':''}${fmt(netIncome)}<span style="font-size:10px;font-weight:400;"> 円</span></div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">利益率</div>
-        <div class="kpi-value ${margin>=0?'kv-blue':'kv-red'}">${margin}<span style="font-size:10px;font-weight:400;"> %</span></div>
-      </div>
-    </div>
-
-    <div class="pl-section">
-      <div class="pl-sec-title" style="background:#E6F7F0;color:#1d6e4a;">収益</div>
-      ${Object.keys(revenueMap).length
-        ? Object.entries(revenueMap).map(([k,v])=>`<div class="pl-row"><span class="pl-row-name">${k}</span><span class="pl-row-amt" style="color:#1d6e4a;">${fmt(v)} 円</span></div>`).join('')
-        : '<div style="font-size:12px;color:#bbb;padding:6px 0;">計上なし</div>'}
-      <div class="pl-subtotal" style="background:#E6F7F0;color:#1d6e4a;"><span>収益合計</span><span>${fmt(totalRevenue)} 円</span></div>
-    </div>
-
-    <div class="pl-section">
-      <div class="pl-sec-title" style="background:#FAECE7;color:#7a1a00;">費用</div>
-      ${Object.keys(expenseMap).length
-        ? Object.entries(expenseMap).map(([k,v])=>`<div class="pl-row"><span class="pl-row-name">${k}</span><span class="pl-row-amt" style="color:#D85A30;">${fmt(v)} 円</span></div>`).join('')
-        : '<div style="font-size:12px;color:#bbb;padding:6px 0;">計上なし</div>'}
-      <div class="pl-subtotal" style="background:#FAECE7;color:#7a1a00;"><span>費用合計</span><span>${fmt(totalExpense)} 円</span></div>
-    </div>
-
-    <div class="pl-total-row ${netIncome>=0?'profit':'loss'}">
-      <span>${netIncome>=0?'当月利益':'当月損失'}</span>
-      <span>${netIncome>=0?'+':''}${fmt(netIncome)} 円</span>
-    </div>`;
-}
 </script>
 </body>
 </html>
